@@ -12,9 +12,9 @@ export const metadata: Metadata = buildMetadata({
 export default function TermsPage() {
   return (
     <LegalPage
-      title="Website Terms of Use"
-      description="These terms govern use of the public WorkforceOS website. Any pilot or product use is governed by a separate written agreement."
-      lastUpdated="August 21, 2026"
+      title="Terms of Service"
+      description="These terms govern the public Straw website and optional SMS messaging. Additional pilot or product terms may apply under a separate written agreement."
+      lastUpdated="December 5, 2026"
     >
       <LegalSection title="Using this website">
         <p>
@@ -72,6 +72,13 @@ export default function TermsPage() {
           or inability to use this website. Nothing in these terms limits liability that
           cannot legally be limited.
         </p>
+      </LegalSection>
+
+      <LegalSection title="Straw SMS Terms">
+        <p>Straw provides optional service-related SMS to opted-in business owners, managers, and employees. Messages may include account-linking confirmations, AI-assistant replies, confirmations for supported operational actions, and optional uncovered-shift alerts. Your account permissions determine which business information and actions are available. Assistant responses may be incomplete or incorrect; review proposed operational changes before confirming them.</p>
+        <p>To enroll, sign in to your business account, enter your own mobile number in Settings → Messaging, review the disclosure, select the unchecked SMS consent box, and verify your phone using the displayed connection code. Consent is not a condition of purchase. Operational alerts are enabled separately. Message frequency varies. Message and data rates may apply.</p>
+        <p>Reply STOP to unsubscribe from SMS. Reply HELP for assistance, or contact <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>. You can also disconnect your phone in Settings → Messaging. To reconnect after opting out, complete the account-linking and consent process again. Carriers are not liable for delayed or undelivered messages. Availability depends on carrier and sender-registration status.</p>
+        <p>See our <a href="/legal/privacy">Privacy Policy</a> for information about mobile numbers, messages, consent records, and service-provider processing. See <a href="/sms">SMS messaging details</a> for the connection steps. Straw does not sell or share SMS opt-in data or personal information with third parties for marketing purposes.</p>
       </LegalSection>
 
       <LegalSection title="Changes and contact">

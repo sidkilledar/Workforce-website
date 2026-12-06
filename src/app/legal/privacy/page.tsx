@@ -13,8 +13,8 @@ export default function PrivacyPage() {
   return (
     <LegalPage
       title="Privacy Policy"
-      description="This policy explains what information the WorkforceOS marketing site collects, why we use it, and the choices available to you."
-      lastUpdated="August 21, 2026"
+      description="This policy explains what information Straw collects through its website and optional business-assistant messaging, why we use it, and the choices available to you."
+      lastUpdated="December 5, 2026"
     >
       <LegalSection title="Information we collect">
         <p>
@@ -51,6 +51,13 @@ export default function PrivacyPage() {
           disclose information when required by law, to protect rights or safety, or as
           part of a merger, financing, acquisition, or sale of business assets.
         </p>
+      </LegalSection>
+
+      <LegalSection title="SMS messaging and business-assistant information">
+        <p>Straw offers optional service-related text messaging to business owners, managers, and employees. When you connect a phone, we collect your mobile number, account and business association, consent and verification records, message content, and delivery information. We use these records to verify your phone, answer business-assistant questions, carry out actions you explicitly confirm, deliver operational messages you enable, and honor opt-outs.</p>
+        <p>We do not sell or share your SMS opt-in data or personal information with third parties for marketing purposes.</p>
+        <p>We use service providers, including Twilio for message transport and configured AI providers for assistant processing, to provide these services. They may process the information needed to perform those functions on our behalf. This service-provider processing is separate from sharing for third-party marketing.</p>
+        <p>SMS enrollment is optional. Reply STOP to opt out, disconnect in your account settings, or contact us at <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>. Opting out of SMS does not remove your access to the website. We retain messaging and consent records only as needed to provide the service, respect your preferences, secure the service, resolve disputes, and meet applicable obligations.</p>
       </LegalSection>
 
       <LegalSection title="Retention and security">

@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/demo",
     ...strawIndustries.map((industry) => `/industries/${industry.slug}`),
     "/legal/privacy",
+    "/about",
     "/legal/terms",
   ];
 

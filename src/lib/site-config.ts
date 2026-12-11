@@ -52,6 +52,11 @@ export const ctaCopy = {
   secondary: "Explore Straw",
 } as const;
 
+export const aboutNav: NavLink = { label: "About", href: "/about" };
+
+/** Jumps to the contact block in the footer, present on every page. */
+export const contactNav: NavLink = { label: "Contact us", href: "#contact" };
+
 export const ctaNav: NavLink = { label: ctaCopy.primary, href: "/demo" };
 
 export const secondaryCtaNav: NavLink = {

@@ -3,14 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
-import { ctaNav, navAnchors, siteConfig } from "@/lib/site-config";
+import { aboutNav, contactNav, ctaNav, navAnchors, siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/cn";
 import { trackEvent } from "@/lib/analytics";
-
-gsap.registerPlugin(ScrollTrigger);
 
 /** Anchors always resolve to the landing page's sections, from any route. */
 function resolveAnchorHref(href: string, pathname: string) {
@@ -22,7 +17,6 @@ export function Header({ appUrl }: { appUrl?: string }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [lastPathname, setLastPathname] = useState(pathname);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const [activeHref, setActiveHref] = useState<string | null>(null);
 
   if (pathname !== lastPathname) {
     setLastPathname(pathname);
@@ -52,30 +46,9 @@ export function Header({ appUrl }: { appUrl?: string }) {
     setMobileOpen(false);
   }
 
-  // Highlights whichever nav anchor's section is in the reading band, driven
-  // by ScrollTrigger. Only meaningful on the homepage, where sections live.
-  useGSAP(
-    () => {
-      if (pathname !== "/") return;
-      navAnchors.forEach(({ href }) => {
-        const el = document.getElementById(href.slice(1));
-        if (!el) return;
-        ScrollTrigger.create({
-          trigger: el,
-          start: "top 40%",
-          end: "bottom 40%",
-          onToggle: (self) => {
-            if (self.isActive) setActiveHref(href);
-          },
-        });
-      });
-    },
-    { dependencies: [pathname] },
-  );
-
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--straw-border)] bg-[var(--straw-bg)]/95 backdrop-blur">
-      <div className="mx-auto flex h-[72px] w-full max-w-[var(--straw-container)] items-center justify-between px-6 lg:px-10">
+      <div className="mx-auto flex h-[72px] w-full max-w-[var(--straw-container)] items-center justify-between px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-10">
         <Link
           href="/"
           className="straw-heading flex min-h-11 items-center text-2xl font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--straw-accent)]"
@@ -88,15 +61,23 @@ export function Header({ appUrl }: { appUrl?: string }) {
             <Link
               key={link.href}
               href={resolveAnchorHref(link.href, pathname)}
-              aria-current={activeHref === link.href ? "true" : undefined}
               className="straw-link rounded-sm text-sm font-medium"
             >
               {link.label}
             </Link>
           ))}
+          <Link
+            href={aboutNav.href}
+            className="straw-link rounded-sm text-sm font-medium"
+          >
+            {aboutNav.label}
+          </Link>
+          <a href={contactNav.href} className="straw-link rounded-sm text-sm font-medium">
+            {contactNav.label}
+          </a>
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-3 justify-self-end lg:flex">
           {appUrl ? (
             <a href={appUrl} className="straw-btn straw-btn-secondary">
               Log in
@@ -151,6 +132,20 @@ export function Header({ appUrl }: { appUrl?: string }) {
               {link.label}
             </Link>
           ))}
+          <Link
+            href={aboutNav.href}
+            onClick={closeMobileMenu}
+            className="rounded-lg px-3 py-3 text-base font-medium text-[var(--straw-text)] hover:bg-[var(--straw-accent-soft)]"
+          >
+            {aboutNav.label}
+          </Link>
+          <a
+            href={contactNav.href}
+            onClick={closeMobileMenu}
+            className="rounded-lg px-3 py-3 text-base font-medium text-[var(--straw-text)] hover:bg-[var(--straw-accent-soft)]"
+          >
+            {contactNav.label}
+          </a>
           {appUrl ? (
             <a
               href={appUrl}

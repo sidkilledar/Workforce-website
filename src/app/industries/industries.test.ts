@@ -93,6 +93,6 @@ describe("sitemap and redirects", () => {
     for (const s of slugs) {
       expect(sources).not.toContain(`/industries/${s}`);
     }
-    expect(sources).toEqual(expect.arrayContaining(["/product", "/pricing", "/about"]));
+    expect(sources).toEqual(expect.arrayContaining(["/product", "/pricing"]));
   });
 });

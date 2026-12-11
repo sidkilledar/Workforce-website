@@ -340,22 +340,6 @@
   position: relative;
 }
 
-.straw-home__scene-wide {
-  display: none;
-}
-
-.straw-home__scene-mobile {
-  max-width: 30rem;
-  margin-inline: auto;
-}
-
-.straw-home__annotations {
-  display: grid;
-  gap: 1.25rem;
-  margin-top: 1.5rem;
-}
-
-.straw-home__annotation,
 .straw-home__capabilities li,
 .straw-home__adoption > li,
 .straw-home__steps li {
@@ -366,7 +350,6 @@
   border-top: 1px solid var(--_line);
 }
 
-.straw-home__annotation p,
 .straw-home__capabilities p,
 .straw-home__adoption p,
 .straw-home__steps p,
@@ -558,11 +541,6 @@
 }
 
 @media (min-width: 720px) {
-  .straw-home__annotations {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem 2rem;
-  }
-
   .straw-home__capabilities {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.5rem 2rem;
@@ -577,64 +555,6 @@
   .straw-home__steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2rem 2.5rem;
-  }
-}
-
-@media (min-width: 900px) {
-  .straw-home__scene-wide {
-    display: block;
-  }
-
-  .straw-home__scene-mobile {
-    display: none;
-  }
-
-  /* Annotations sit over the corners of the landscape scene. */
-  .straw-home__annotations {
-    position: absolute;
-    inset: 0;
-    display: block;
-    margin: 0;
-    pointer-events: none;
-  }
-
-  .straw-home__annotation {
-    position: absolute;
-    width: min(15rem, 26%);
-    padding: 0.875rem 1rem;
-    background: var(--_bg);
-    border: 1px solid var(--_line);
-    border-radius: 12px;
-    box-shadow: 0 8px 24px -16px rgb(23 37 31 / 0.35);
-  }
-
-  .straw-home__annotation h3 {
-    font-size: 1rem;
-  }
-
-  .straw-home__annotation p {
-    font-size: 0.9375rem;
-    line-height: 1.4;
-  }
-
-  .straw-home__annotation--staffing {
-    top: 1.5rem;
-    left: 1.5rem;
-  }
-
-  .straw-home__annotation--forecasting {
-    top: 1.5rem;
-    right: 1.5rem;
-  }
-
-  .straw-home__annotation--inventory {
-    bottom: 1.5rem;
-    left: 1.5rem;
-  }
-
-  .straw-home__annotation--tasks {
-    right: 1.5rem;
-    bottom: 1.5rem;
   }
 }
 
@@ -660,5 +580,131 @@
   .straw-chat__receipt,
   .straw-home__btn {
     transition: none;
+  }
+}
+
+/* Live demo */
+.straw-home__live {
+  display: grid;
+  gap: 2rem;
+}
+
+.straw-home__video {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--_dark);
+  border-radius: 24px;
+}
+
+.straw-home__video video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.straw-home__video-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  text-align: center;
+  color: #fff;
+}
+
+.straw-home__video-empty p {
+  color: rgb(255 255 255 / 0.75);
+}
+
+.straw-home__chapters {
+  display: grid;
+  gap: 1.25rem;
+  counter-reset: chapter;
+}
+
+.straw-home__chapters li {
+  display: grid;
+  gap: 0.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--_line);
+}
+
+.straw-home__chapters p {
+  color: var(--_muted);
+}
+
+@media (min-width: 720px) {
+  .straw-home__chapters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .straw-home__chapters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* About page */
+.straw-about__split {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+}
+
+.straw-about__text p {
+  max-width: 40rem;
+}
+
+.straw-about__team {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 1.5rem;
+}
+
+.straw-about__team li {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
+}
+
+.straw-about__avatar {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 20px;
+}
+
+.straw-about__avatar--empty {
+  display: grid;
+  place-items: center;
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: var(--_accent);
+  background: var(--_sand);
+  border: 1px dashed var(--_line);
+}
+
+@media (min-width: 720px) {
+  .straw-about__team {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .straw-about__split:not(.straw-about__split--single) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4rem;
+  }
+
+  .straw-about__split--flip .straw-about__text {
+    order: 2;
+  }
+
+  .straw-about__team {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }

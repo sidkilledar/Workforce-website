@@ -20,6 +20,8 @@ describe("Header links", () => {
       ["Product", "#product"],
       ["Industries", "#industries"],
       ["How it works", "#how-it-works"],
+      ["About", "/about"],
+      ["Contact us", "#contact"],
     ]);
     expect(screen.getByText("Straw")).toBeInTheDocument();
     expect(

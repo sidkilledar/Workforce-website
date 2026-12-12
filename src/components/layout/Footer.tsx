@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  aboutNav,
   ctaNav,
   footerContent,
   footerNav,
@@ -17,7 +18,7 @@ export function Footer() {
     <footer className="bg-[var(--straw-dark)] pt-20 pb-10">
       <Container>
         <div className="grid gap-10 md:grid-cols-[2fr_1fr_1fr]">
-          <div>
+          <div id="contact" className="scroll-mt-24">
             <Link
               href="/"
               className="straw-heading text-2xl font-semibold !text-[var(--straw-bg)]"
@@ -28,6 +29,9 @@ export function Footer() {
               {footerContent.descriptor}
             </p>
             <div className="mt-5">
+              <h3 className="label-mono mb-2 text-[var(--color-text-on-dark-primary)]">
+                Contact us
+              </h3>
               <a href={`mailto:${siteConfig.email}`} className={linkClass}>
                 {siteConfig.email}
               </a>
@@ -47,6 +51,11 @@ export function Footer() {
                     </Link>
                   </li>
                 ))}
+                <li>
+                    <Link href={aboutNav.href} className={linkClass}>
+                      {aboutNav.label}
+                    </Link>
+                  </li>
               </ul>
             </div>
           ))}

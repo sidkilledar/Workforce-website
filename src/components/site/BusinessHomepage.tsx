@@ -4,17 +4,7 @@ import { strawIndustries } from "@/lib/straw-content";
 import { ArtSlot } from "./HomeArt";
 import { StrawCta } from "./StrawCta";
 import { StrawHeroConversation } from "./StrawHeroConversation";
-
-const annotations = [
-  { id: "staffing", title: "Staffing", body: "Schedules and coverage." },
-  { id: "inventory", title: "Inventory", body: "Stock levels and replenishment." },
-  { id: "forecasting", title: "Forecasting", body: "Upcoming demand and staffing needs." },
-  {
-    id: "tasks",
-    title: "Tasks & communication",
-    body: "Owners, progress, updates, and follow-up.",
-  },
-];
+import { LiveDemo } from "./LiveDemo";
 
 const capabilities = [
   ["Staffing", "Build schedules and coordinate coverage when plans change."],
@@ -105,7 +95,7 @@ function Hero() {
     <section className="straw-home__hero" id="hero">
       <div className="straw-home__container straw-home__hero-copy">
         <h1>
-          Your AI assistant manager.
+          Your assistant manager.
           <span>For the whole operation.</span>
         </h1>
         <p className="straw-home__lead">
@@ -145,18 +135,7 @@ function Operation() {
         <h2 className="straw-home__title">
           More than scheduling. The work around it, too.
         </h2>
-        <div className="straw-home__scene">
-          <ArtSlot name="operationWide" className="straw-home__scene-wide" />
-          <ArtSlot name="operationMobile" className="straw-home__scene-mobile" />
-          <ul className="straw-home__annotations">
-            {annotations.map((a) => (
-              <li key={a.id} className={`straw-home__annotation straw-home__annotation--${a.id}`}>
-                <h3>{a.title}</h3>
-                <p>{a.body}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ArtSlot name="operation" className="straw-home__scene" />
         <ul className="straw-home__capabilities">
           {capabilities.map(([title, body]) => (
             <li key={title}>
@@ -177,7 +156,6 @@ function Adoption() {
         <h2 className="straw-home__title">
           Start with Straw. Bring your tools. Or both.
         </h2>
-        <ArtSlot name="adoption" className="straw-home__wide-art" />
         <ol className="straw-home__adoption">
           {adoption.map((a) => (
             <li key={a.title}>
@@ -320,6 +298,7 @@ export function BusinessHomepage() {
     <div className="straw-home">
       <Hero />
       <Conversation />
+      <LiveDemo />
       <Operation />
       <Adoption />
       <Memory />

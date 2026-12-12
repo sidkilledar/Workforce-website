@@ -14,10 +14,11 @@ Install dependencies with `npm install`, configure `.env.local` using `.env.exam
 
 - `/`: homepage, composed in `src/components/site/BusinessHomepage.tsx`
 - `/industries/restaurants`, `/industries/catering`, `/industries/campus`: industry pages from `src/app/industries/[industry]/page.tsx`, driven by `src/lib/straw-content.ts`
+- `/about`: origin story (content in `src/lib/about-content.ts`)
 - `/demo`: demo request form with optional qualification under “Add more context”
 - `/legal/privacy` and `/legal/terms`: legal content
 - `/sitemap.xml`, `/robots.txt`, `/opengraph-image`: generated
-- Redirects (`next.config.ts`): `/product`, `/pricing`, `/about`, `/industries`, and legacy `/industries/campuses`, `/industries/chains`, `/industries/other` map to current pages. They are explicit, not wildcards, so they never shadow the industry routes.
+- Redirects (`next.config.ts`): `/product`, `/pricing`, `/industries`, and legacy `/industries/campuses`, `/industries/chains`, `/industries/other` map to current pages. They are explicit, not wildcards, so they never shadow the industry routes.
 
 ## Structure
 

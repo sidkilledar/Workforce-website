@@ -28,7 +28,7 @@ export default function OpenGraphImage() {
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 24, maxWidth: 1010 }}>
         <div style={{ fontSize: 58, lineHeight: 1.08, letterSpacing: -2, fontWeight: 700 }}>
-          Your AI assistant manager for the whole operation.
+          Your assistant manager for the whole operation.
         </div>
         <div style={{ fontSize: 27, lineHeight: 1.35, color: "rgba(250,249,246,0.8)" }}>
           Built-in tools, connected systems, or both. Remembers how you work and helps run scheduling, inventory, forecasting, and tasks.

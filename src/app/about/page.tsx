@@ -23,7 +23,7 @@ function initials(name: string) {
 }
 
 export default function AboutPage() {
-  const { title, intro, story, teamIntro, team, closing } = aboutContent;
+  const { title, intro, story, team, closing } = aboutContent;
   return (
     <div className="straw-home">
       <section className="straw-home__section">
@@ -65,7 +65,6 @@ export default function AboutPage() {
         <section className="straw-home__section">
           <div className="straw-home__container">
             <h2 className="straw-home__title">The team</h2>
-            <p style={{ marginTop: "-1.5rem", marginBottom: "2rem" }}>{teamIntro}</p>
             <ul className="straw-about__team">
               {team.map((m) => (
                 <li key={m.name}>

@@ -23,21 +23,18 @@ const validPayload = {
   name: "Jamie Rivera",
   email: "jamie@example.com",
   company: "Rivera Restaurant Group",
-  role: "Director of Operations",
   industry: "restaurant-groups",
-  locations: "2–5 locations",
   hourlyEmployees: "25–100",
-  frictionWorkflow: "scheduling",
   currentTools: "Scheduling software, POS, and team chat",
   workflowExample: "Shift swaps and handoffs across our cafés.",
-  message: "",
   consent: true,
   company_website: "",
 };
 
 beforeEach(() => {
-  sendNotification.mockReset().mockResolvedValue(undefined);
-  sendConfirmation.mockReset().mockResolvedValue(undefined);
+  sendNotification.mockReset().mockResolvedValue({ ok: true, id: "n1" });
+  sendConfirmation.mockReset().mockResolvedValue({ ok: true, id: "c1" });
+  vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
 describe("POST /api/demo", () => {
@@ -47,16 +44,31 @@ describe("POST /api/demo", () => {
 
     expect(response.status).toBe(200);
     expect(json.status).toBe("success");
+    expect(json.confirmationSent).toBe(true);
     expect(sendNotification).toHaveBeenCalledTimes(1);
     expect(sendConfirmation).toHaveBeenCalledTimes(1);
   });
 
-  it("requires organization type and what the visitor wants help with", async () => {
-    const response = await POST(makeRequest({ ...validPayload, industry: "", workflowExample: "" }));
+  it("accepts a request with no workflow description, team size, or tools", async () => {
+    const response = await POST(
+      makeRequest({
+        name: "Jamie Rivera",
+        email: "jamie@example.com",
+        company: "Rivera Restaurant Group",
+        industry: "catering",
+        consent: true,
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect(sendNotification).toHaveBeenCalledTimes(1);
+  });
+
+  it("requires organization type and consent", async () => {
+    const response = await POST(makeRequest({ ...validPayload, industry: "", consent: false }));
     const json = await response.json();
     expect(response.status).toBe(400);
     expect(json.fieldErrors.industry).toBeDefined();
-    expect(json.fieldErrors.workflowExample).toBeDefined();
+    expect(json.fieldErrors.consent).toBeDefined();
     expect(sendNotification).not.toHaveBeenCalled();
   });
 
@@ -92,10 +104,47 @@ describe("POST /api/demo", () => {
     expect(sendConfirmation).not.toHaveBeenCalled();
   });
 
-  it("returns 502 when email sending fails", async () => {
-    sendNotification.mockRejectedValueOnce(new Error("Resend down"));
+  it("returns 502, not success, when the provider rejects the notification", async () => {
+    sendNotification.mockResolvedValueOnce({
+      ok: false,
+      reason: "provider_error",
+      detail: "validation_error: The domain is not verified.",
+    });
     const response = await POST(makeRequest(validPayload));
+    const json = await response.json();
     expect(response.status).toBe(502);
+    expect(json.status).toBe("error");
+    expect(json.message).toContain("strawapp.ai@gmail.com");
+    expect(sendConfirmation).not.toHaveBeenCalled();
+  });
+
+  it("returns 503 when email delivery is not configured", async () => {
+    sendNotification.mockResolvedValueOnce({
+      ok: false,
+      reason: "not_configured",
+      detail: "RESEND_API_KEY or RESEND_FROM_EMAIL is not configured.",
+    });
+    const response = await POST(makeRequest(validPayload));
+    expect(response.status).toBe(503);
+    expect((await response.json()).status).toBe("error");
+  });
+
+  it("keeps the request successful when only the confirmation fails, and logs it", async () => {
+    sendConfirmation.mockResolvedValueOnce({
+      ok: false,
+      reason: "provider_error",
+      detail: "rate_limit_exceeded: slow down",
+    });
+    const response = await POST(makeRequest(validPayload));
+    const json = await response.json();
+    expect(response.status).toBe(200);
+    expect(json.status).toBe("success");
+    expect(json.confirmationSent).toBe(false);
+    expect(sendNotification).toHaveBeenCalledTimes(1);
+    expect(console.error).toHaveBeenCalledWith(
+      expect.stringContaining("confirmation failed"),
+      expect.objectContaining({ reason: "provider_error" }),
+    );
   });
 
   it("rate limits repeated requests from the same client", async () => {

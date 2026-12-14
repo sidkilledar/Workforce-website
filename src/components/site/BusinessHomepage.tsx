@@ -1,60 +1,23 @@
 import "./straw-home.css";
 import Link from "next/link";
 import { strawIndustries } from "@/lib/straw-content";
+import {
+  contactMailto,
+  integrationCopy,
+  sectionIds,
+  siteConfig,
+} from "@/lib/site-config";
 import { ArtSlot } from "./HomeArt";
 import { StrawCta } from "./StrawCta";
-import { StrawHeroConversation } from "./StrawHeroConversation";
-import { LiveDemo } from "./LiveDemo";
+import { StrawRuleExample } from "./StrawRuleExample";
+import { StrawScene } from "./StrawScene";
 
-const capabilities = [
-  ["Staffing", "Build schedules and coordinate coverage when plans change."],
-  ["Communication", "Reach the right people and follow up until it is settled."],
-  ["Inventory", "Understand stock and coordinate replenishment."],
-  ["Forecasting", "Anticipate demand and the staffing it calls for."],
-  ["Tasks", "Know who owns the work and what remains."],
+const boundaries = [
+  ["Confirmed first", "A new ongoing instruction is saved only after you confirm it."],
+  ["Approval where you want it", "Actions such as publishing a schedule or assigning coverage can wait for a manager's approval."],
+  ["Automatic where you allow it", "Work you choose to automate runs within the rules you set."],
+  ["Access follows roles", "What each person can see and do follows your organization's roles."],
 ];
-
-const adoption = [
-  {
-    title: "Start fresh",
-    body: "Begin in a Straw workspace, with built-in tools for the work you coordinate today.",
-    examples: ["Schedules", "Stock counts", "Tasks", "Team messages"],
-  },
-  {
-    title: "Keep your systems",
-    body: "Connect the software you already use. Straw works alongside it and keeps the context.",
-    examples: ["Scheduling software", "Inventory sheets", "Messaging tools", "Team records"],
-  },
-  {
-    title: "Mix and match",
-    body: "Use Straw's tools for some work and your own software for the rest, with records working together.",
-    examples: ["Straw schedules", "Your stock sheets", "Shared tasks", "One conversation"],
-  },
-];
-
-const handbook = [
-  { label: "Staffing rule", value: "Two supervisors on Fridays" },
-  { label: "Access", value: "Manager permissions" },
-  { label: "Instruction status", value: "Confirmed and saved", confirmed: true },
-];
-
-const memoryPoints = [
-  "New ongoing instructions are confirmed before Straw saves them.",
-  "Access follows organizational roles.",
-  "Actions can require approval, or run automatically where you configure it.",
-];
-
-const useCases: Record<string, string> = {
-  restaurants: "Keep the floor staffed, stocked, and on task.",
-  catering: "Staff every event, even when headcounts change.",
-  campus: "Schedule student teams around real lives.",
-};
-
-const evidence: Record<string, string> = {
-  restaurants: "Restaurant managers report more time on the floor.",
-  catering: "A catering team reports 10–15 operations hours saved weekly.",
-  campus: "Campus recreation schedules hundreds of employees.",
-};
 
 const steps = [
   ["Meet", "We learn how your team schedules, communicates, and tracks work."],
@@ -65,144 +28,45 @@ const steps = [
 
 const faqs = [
   [
-    "What does Straw do?",
-    "Straw is an AI assistant manager. It helps schedule your team, track inventory, anticipate demand, and follow up on tasks, and it remembers how your organization works.",
-  ],
-  [
-    "What if we have no existing software?",
-    "You can start with Straw's built-in tools. We set up your workspace with you.",
-  ],
-  [
-    "Can we keep our current systems?",
-    "Yes. You can connect systems you already use, or combine them with Straw's tools. We assess compatibility and any custom requirements during setup.",
-  ],
-  [
-    "Can we use everything through text?",
-    "Everything you can do in the app can also be done through iMessage or WhatsApp.",
-  ],
-  [
-    "Who controls access and approvals?",
-    "You do. Access follows organizational roles, and actions can require approval or run automatically when configured.",
+    "Can we keep the software we already use?",
+    "Yes. You can connect systems you already use, start with Straw's built-in tools, or combine both. We assess compatibility and any custom requirements during setup.",
   ],
   [
     "Who handles setup?",
-    "We do. Setup is done for you, and any custom features are scoped together before work begins.",
+    "We do. Setup is done with you, and any custom features are scoped together before work begins.",
+  ],
+  [
+    "How do employees get access?",
+    "Access follows your organization's roles, so people see and do what their role allows.",
+  ],
+  [
+    "Who controls approvals?",
+    "You do. Actions can wait for a manager's approval, or run automatically where you configure it. New ongoing instructions are saved only after you confirm them.",
+  ],
+  [
+    "Which workflows work by text?",
+    "Supported workflows, such as requesting coverage and approving a change, can be handled through iMessage or WhatsApp as well as the app. We confirm what is supported for your team during the demo.",
   ],
 ];
 
 function Hero() {
   return (
-    <section className="straw-home__hero" id="hero">
+    <section className="straw-home__hero" id={sectionIds.hero}>
       <div className="straw-home__container straw-home__hero-copy">
         <h1>
-          Your assistant manager.
+          Your AI assistant manager.
           <span>For the whole operation.</span>
         </h1>
         <p className="straw-home__lead">
-          Straw helps schedule your team, track inventory, anticipate demand,
-          and follow up on work. Use our built-in tools, connect yours, or
-          combine both—all accessible in the app or through text.
+          Straw helps coordinate staffing, communication, inventory,
+          forecasting, and daily tasks—with operating rules and approvals you
+          control.
         </p>
         <div className="straw-home__actions">
-          <StrawCta location="hero">Book a personalized demo</StrawCta>
-          <a href="#conversation" className="straw-home__link">
-            See Straw in action
+          <StrawCta location="hero">Request a demo</StrawCta>
+          <a href={`#${sectionIds.product}`} className="straw-home__link">
+            See how Straw works
           </a>
-        </div>
-        <p className="straw-home__audience">
-          For restaurants &amp; cafés · catering &amp; events · campus departments
-          &amp; recreation
-        </p>
-      </div>
-    </section>
-  );
-}
-
-function Conversation() {
-  return (
-    <section className="straw-home__conversation" id="conversation">
-      <div className="straw-home__container">
-        <StrawHeroConversation />
-      </div>
-    </section>
-  );
-}
-
-function Operation() {
-  return (
-    <section className="straw-home__section" id="product">
-      <div className="straw-home__container">
-        <h2 className="straw-home__title">
-          More than scheduling. The work around it, too.
-        </h2>
-        <ArtSlot name="operation" className="straw-home__scene" />
-        <ul className="straw-home__capabilities">
-          {capabilities.map(([title, body]) => (
-            <li key={title}>
-              <h3>{title}</h3>
-              <p>{body}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-function Adoption() {
-  return (
-    <section className="straw-home__section straw-home__tint" id="connected">
-      <div className="straw-home__container">
-        <h2 className="straw-home__title">
-          Start with Straw. Bring your tools. Or both.
-        </h2>
-        <ol className="straw-home__adoption">
-          {adoption.map((a) => (
-            <li key={a.title}>
-              <h3>{a.title}</h3>
-              <p>{a.body}</p>
-              <ul className="straw-home__examples" aria-label={`${a.title}: examples`}>
-                {a.examples.map((e) => (
-                  <li key={e}>{e}</li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ol>
-        <p className="straw-home__small">
-          Software categories are generic examples. Connection compatibility and
-          custom requirements are assessed during setup.
-        </p>
-      </div>
-    </section>
-  );
-}
-
-function Memory() {
-  return (
-    <section className="straw-home__section" id="memory">
-      <div className="straw-home__container straw-home__memory">
-        <div className="straw-home__memory-copy">
-          <h2 className="straw-home__title">It knows how your operation works.</h2>
-          <ul className="straw-home__points">
-            {memoryPoints.map((p) => (
-              <li key={p}>{p}</li>
-            ))}
-          </ul>
-        </div>
-        <div className="straw-home__handbook">
-          <ArtSlot name="handbook" />
-          <dl className="straw-home__records" aria-label="Example records, sample data">
-            {handbook.map((r) => (
-              <div key={r.label}>
-                <dt>{r.label}</dt>
-                <dd>
-                  {r.confirmed ? <span aria-hidden>✓ </span> : null}
-                  {r.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
         </div>
       </div>
     </section>
@@ -211,7 +75,10 @@ function Memory() {
 
 function Industries() {
   return (
-    <section className="straw-home__section straw-home__tint" id="industries">
+    <section
+      className="straw-home__section straw-home__tint"
+      id={sectionIds.industries}
+    >
       <div className="straw-home__container">
         <h2 className="straw-home__title">
           Different teams. The same daily coordination.
@@ -222,8 +89,7 @@ function Industries() {
               <Link href={`/industries/${i.slug}`} className="straw-home__industry">
                 <ArtSlot name={i.slug} />
                 <h3>{i.name}</h3>
-                <p>{useCases[i.slug]}</p>
-                <p className="straw-home__evidence">{evidence[i.slug]}</p>
+                <p>{i.cardBenefit}</p>
                 <span className="straw-home__link">
                   See how it works <span aria-hidden>→</span>
                 </span>
@@ -231,19 +97,89 @@ function Industries() {
             </li>
           ))}
         </ul>
+      </div>
+    </section>
+  );
+}
+
+function Product() {
+  return (
+    <section className="straw-home__section" id={sectionIds.product}>
+      <div className="straw-home__container">
+        <div className="straw-home__explorer-intro">
+          <h2 className="straw-home__title">
+            See Straw coordinate the whole operation.
+          </h2>
+        </div>
+        <StrawScene industry="restaurants" />
+      </div>
+    </section>
+  );
+}
+
+function Evidence() {
+  return (
+    <section
+      className="straw-home__section straw-home__tint"
+      id={sectionIds.proof}
+    >
+      <div className="straw-home__container">
+        <h2 className="straw-home__title">Used by teams like yours</h2>
+        <ul className="straw-home__evidence-list">
+          {strawIndustries
+            .filter((i) => i.proof)
+            .map((i) => (
+              <li key={i.slug}>
+                <strong>{i.proof!.customer}</strong>
+                <span>{i.proof!.description}</span>
+              </li>
+            ))}
+        </ul>
         <p className="straw-home__small">
-          Results are customer-reported and specific to each operation.
+          Results are customer-reported and specific to each operation. The UC
+          Davis Rec Sports figure describes scheduling scale, not the number of
+          active software users.
         </p>
       </div>
     </section>
   );
 }
 
-function HowItWorks() {
+function Rules() {
   return (
-    <section className="straw-home__section" id="how-it-works">
+    <section className="straw-home__section" id={sectionIds.rules}>
+      <div className="straw-home__container straw-home__memory">
+        <div className="straw-home__memory-copy">
+          <h2 className="straw-home__title">
+            It follows your rules. You keep the final say.
+          </h2>
+          <dl className="straw-home__boundaries">
+            {boundaries.map(([term, body]) => (
+              <div key={term}>
+                <dt>{term}</dt>
+                <dd>{body}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="straw-home__rules-side">
+          <ArtSlot name="handbook" />
+          <StrawRuleExample />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function GettingStarted() {
+  return (
+    <section
+      className="straw-home__section straw-home__tint"
+      id={sectionIds.gettingStarted}
+    >
       <div className="straw-home__container">
         <h2 className="straw-home__title">We set it up with you.</h2>
+        <p className="straw-home__setup-intro">{integrationCopy}</p>
         <ol className="straw-home__steps">
           {steps.map(([title, body], i) => (
             <li key={title}>
@@ -255,10 +191,6 @@ function HowItWorks() {
             </li>
           ))}
         </ol>
-        <p className="straw-home__small">
-          Setup is done for you. Connections are optional, and custom features
-          are agreed before work begins.
-        </p>
       </div>
     </section>
   );
@@ -266,7 +198,7 @@ function HowItWorks() {
 
 function Faq() {
   return (
-    <section className="straw-home__section straw-home__tint" id="faq">
+    <section className="straw-home__section" id={sectionIds.faq}>
       <div className="straw-home__container straw-home__faq">
         <h2 className="straw-home__title">Questions</h2>
         {faqs.map(([q, a]) => (
@@ -282,12 +214,16 @@ function Faq() {
 
 function FinalCta() {
   return (
-    <section className="straw-home__final">
+    <section className="straw-home__final" id={sectionIds.finalCta}>
       <div className="straw-home__container">
         <h2>Give your managers more time for people.</h2>
         <StrawCta location="final" variant="light">
-          Book a personalized demo
+          Request a demo
         </StrawCta>
+        <p className="straw-home__email">
+          Or email us at{" "}
+          <a href={contactMailto.demoHref}>{siteConfig.email}</a>
+        </p>
       </div>
     </section>
   );
@@ -297,13 +233,11 @@ export function BusinessHomepage() {
   return (
     <div className="straw-home">
       <Hero />
-      <Conversation />
-      <LiveDemo />
-      <Operation />
-      <Adoption />
-      <Memory />
       <Industries />
-      <HowItWorks />
+      <Product />
+      <Evidence />
+      <Rules />
+      <GettingStarted />
       <Faq />
       <FinalCta />
     </div>

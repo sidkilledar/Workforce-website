@@ -12,16 +12,6 @@ export const metadata = buildMetadata({
   path: "/about",
 });
 
-function initials(name: string) {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-}
-
 export default function AboutPage() {
   const { title, intro, story, team, closing } = aboutContent;
   return (
@@ -76,11 +66,7 @@ export default function AboutPage() {
                       height={400}
                       className="straw-about__avatar"
                     />
-                  ) : (
-                    <div className="straw-about__avatar straw-about__avatar--empty" aria-hidden="true">
-                      {initials(m.name)}
-                    </div>
-                  )}
+                  ) : null}
                   <h3>{m.name}</h3>
                   {m.role ? <p>{m.role}</p> : null}
                 </li>
@@ -94,7 +80,7 @@ export default function AboutPage() {
         <div className="straw-home__container">
           <h2>{closing}</h2>
           <StrawCta location="about" variant="light">
-            Book a personalized demo
+            Request a demo
           </StrawCta>
         </div>
       </section>

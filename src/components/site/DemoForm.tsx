@@ -13,11 +13,7 @@ import {
   demoRequestSchema,
   type DemoFormValues as DemoRequestInput,
 } from "@/lib/validation";
-import {
-  frictionWorkflows,
-  hourlyEmployeeBands,
-  locationBands,
-} from "@/lib/site-config";
+import { contactMailto, hourlyEmployeeBands, siteConfig } from "@/lib/site-config";
 import { trackEvent } from "@/lib/analytics";
 
 type FieldErrors = Partial<Record<keyof DemoRequestInput, string>>;
@@ -46,6 +42,11 @@ export function DemoForm({ bookingUrl }: { bookingUrl?: string | null }) {
   const hasStartedRef = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
   const successHeadingRef = useRef<HTMLHeadingElement>(null);
+  const alertRef = useRef<HTMLParagraphElement>(null);
+  // Synchronous guard: state updates are async, so a fast double click or
+  // Enter-then-click could otherwise fire two requests.
+  const inFlightRef = useRef(false);
+  const [confirmationSent, setConfirmationSent] = useState(false);
 
   // Focus the first invalid field after validation fails — client-side or
   // server-side — so keyboard/screen-reader users land where the problem is
@@ -56,8 +57,6 @@ export function DemoForm({ bookingUrl }: { bookingUrl?: string | null }) {
     const field = formRef.current.elements.namedItem(
       firstErrorKey,
     ) as HTMLElement | null;
-    const context = field?.closest("details");
-    if (context) context.open = true;
     field?.focus();
   }, [errors]);
 
@@ -66,6 +65,13 @@ export function DemoForm({ bookingUrl }: { bookingUrl?: string | null }) {
   useEffect(() => {
     if (status === "success") successHeadingRef.current?.focus();
   }, [status]);
+
+  // Same for a delivery failure with no field to point at.
+  useEffect(() => {
+    if (status === "error" && serverMessage && Object.keys(errors).length === 0) {
+      alertRef.current?.focus();
+    }
+  }, [status, serverMessage, errors]);
 
   function updateField<K extends keyof DemoRequestInput>(
     key: K,
@@ -80,6 +86,7 @@ export function DemoForm({ bookingUrl }: { bookingUrl?: string | null }) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (inFlightRef.current) return;
     setErrors({});
     setServerMessage(null);
 
@@ -94,6 +101,7 @@ export function DemoForm({ bookingUrl }: { bookingUrl?: string | null }) {
       return;
     }
 
+    inFlightRef.current = true;
     setStatus("submitting");
 
     try {
@@ -122,68 +130,57 @@ export function DemoForm({ bookingUrl }: { bookingUrl?: string | null }) {
         setStatus("error");
         setServerMessage(
           payload?.message ??
-            "Something went wrong submitting your request. Please try again.",
+            `Something went wrong submitting your request. Please try again, or email us at ${siteConfig.email}.`,
         );
         trackEvent("demo_form_submit_error", { reason: "server_error" });
         return;
       }
 
+      setConfirmationSent(payload?.confirmationSent === true);
       setStatus("success");
       trackEvent("demo_form_complete");
     } catch {
       setStatus("error");
       setServerMessage(
-        "Something went wrong submitting your request. Please try again.",
+        `We couldn't reach the server. Your details are still here, so you can try again, or email us at ${siteConfig.email}.`,
       );
       trackEvent("demo_form_submit_error", { reason: "network_error" });
+    } finally {
+      inFlightRef.current = false;
     }
   }
 
   if (status === "success") {
     return (
-      <div
-        className="straw-confirmation"
-        role="status"
-      >
+      <div className="straw-confirmation" role="status">
         <h2 ref={successHeadingRef} tabIndex={-1}>
-          {bookingUrl ? "Your context has been sent" : "Request received"}
+          Request received
         </h2>
+        <p>
+          Thanks. We&apos;ll email you at <strong>{values.email}</strong> to
+          arrange a walkthrough. This is a request, not a scheduled meeting.
+        </p>
+        <p className="straw-note">
+          {confirmationSent
+            ? "A confirmation is on its way to your inbox."
+            : `We couldn't send a confirmation email, but your request reached us. Questions? Write to ${siteConfig.email}.`}
+        </p>
         {bookingUrl ? (
           <>
-            <p>
-              Your context has been sent. Choose a meeting time to complete
-              your booking.
-            </p>
+            <p>Prefer to pick a time yourself?</p>
             <a
               className="straw-button"
               href={bookingUrl}
               target="_blank"
               rel="noopener noreferrer"
             >
-              Choose a meeting time
+              Schedule a meeting
             </a>
-            <p className="straw-note">
-              Your meeting is not booked until you pick a time on the calendar.
-            </p>
           </>
-        ) : (
-          <p>
-            Thanks. We&apos;ve received your request. Our team will contact you
-            at <strong>{values.email}</strong> to find a time that works. This
-            is a request for contact, not a booked appointment.
-          </p>
-        )}
-        <button
-          type="button"
-          onClick={() => {
-            setValues(demoRequestDefaultValues);
-            setStatus("idle");
-            hasStartedRef.current = false;
-          }}
-          className="straw-link-button"
-        >
-          Submit another request
-        </button>
+        ) : null}
+        <a className="straw-link-button" href={contactMailto.href}>
+          Email us instead: {siteConfig.email}
+        </a>
       </div>
     );
   }
@@ -213,7 +210,7 @@ export function DemoForm({ bookingUrl }: { bookingUrl?: string | null }) {
               />
             </Field>
 
-            <Field label="Work email *" htmlFor="email" error={errors.email}>
+            <Field label="Email *" htmlFor="email" error={errors.email}>
               <input
                 id="email"
                 name="email"
@@ -228,12 +225,7 @@ export function DemoForm({ bookingUrl }: { bookingUrl?: string | null }) {
               />
             </Field>
 
-            <Field
-              label="Organization *"
-              htmlFor="company"
-              error={errors.company}
-              className="straw-span"
-            >
+            <Field label="Organization *" htmlFor="company" error={errors.company}>
               <input
                 id="company"
                 name="company"
@@ -275,7 +267,40 @@ export function DemoForm({ bookingUrl }: { bookingUrl?: string | null }) {
                 ))}
               </select>
             </Field>
+          </div>
+        </fieldset>
 
+        <fieldset className="straw-fieldset">
+          <legend>Optional context</legend>
+          <Field
+            label="What would you like Straw to help with?"
+            htmlFor="workflowExample"
+            error={errors.workflowExample}
+          >
+            <textarea
+              id="workflowExample"
+              name="workflowExample"
+              rows={4}
+              className={inputClasses}
+              placeholder="A recurring task, a handoff that slips, a question you answer every day…"
+              value={values.workflowExample}
+              onChange={(event) =>
+                updateField("workflowExample", event.target.value)
+              }
+              aria-invalid={Boolean(errors.workflowExample)}
+              aria-describedby={
+                errors.workflowExample
+                  ? "workflowExample-error workflowExample-helper"
+                  : "workflowExample-helper"
+              }
+            />
+            <p id="workflowExample-helper" className="straw-helper">
+              A few sentences are enough. Please don&apos;t include sensitive
+              employee information.
+            </p>
+          </Field>
+
+          <div className="straw-grid">
             <Field
               label="Team size"
               htmlFor="hourlyEmployees"
@@ -305,189 +330,29 @@ export function DemoForm({ bookingUrl }: { bookingUrl?: string | null }) {
                 ))}
               </select>
             </Field>
-          </div>
-        </fieldset>
-
-        <Field
-          label="What would you like Straw to help with? *"
-          htmlFor="workflowExample"
-          error={errors.workflowExample}
-        >
-          <textarea
-            id="workflowExample"
-            name="workflowExample"
-            rows={4}
-            required
-            className={inputClasses}
-            placeholder="A recurring task, a handoff that slips, a question you answer every day…"
-            value={values.workflowExample}
-            onChange={(event) =>
-              updateField("workflowExample", event.target.value)
-            }
-            aria-invalid={Boolean(errors.workflowExample)}
-            aria-describedby={
-              errors.workflowExample
-                ? "workflowExample-error workflowExample-helper"
-                : "workflowExample-helper"
-            }
-          />
-          <p id="workflowExample-helper" className="straw-helper">
-            A few sentences are enough. Do not include sensitive employee
-            information.
-          </p>
-        </Field>
-
-        <Field
-          label="Current tools (optional)"
-          htmlFor="currentTools"
-          error={errors.currentTools}
-        >
-          <input
-            id="currentTools"
-            name="currentTools"
-            className={inputClasses}
-            placeholder="Scheduling software, spreadsheets, POS, or other tools"
-            value={values.currentTools}
-            onChange={(event) =>
-              updateField("currentTools", event.target.value)
-            }
-            aria-invalid={Boolean(errors.currentTools)}
-            aria-describedby={
-              errors.currentTools ? "currentTools-error" : undefined
-            }
-          />
-        </Field>
-
-        <details className="demo-more-context">
-          <summary>
-            Add more context
-          </summary>
-          <div className="straw-details-body">
-            <div className="straw-grid">
-              <Field
-                label="Role or job title"
-                htmlFor="role"
-                error={errors.role}
-              >
-                <input
-                  id="role"
-                  name="role"
-                  autoComplete="organization-title"
-                  className={inputClasses}
-                  value={values.role}
-                  onChange={(event) => updateField("role", event.target.value)}
-                  aria-invalid={Boolean(errors.role)}
-                  aria-describedby={errors.role ? "role-error" : undefined}
-                />
-              </Field>
-
-              <Field
-                label="Number of locations"
-                htmlFor="locations"
-                error={errors.locations}
-              >
-                <select
-                  id="locations"
-                  name="locations"
-                  aria-invalid={Boolean(errors.locations)}
-                  aria-describedby={errors.locations ? "locations-error" : undefined}
-                  className={inputClasses}
-                  value={values.locations}
-                  onChange={(event) =>
-                    updateField(
-                      "locations",
-                      event.target.value as DemoRequestInput["locations"],
-                    )
-                  }
-                >
-                  <option value="">Select a range</option>
-                  {locationBands.map((band) => (
-                    <option key={band} value={band}>
-                      {band}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-
-              <Field
-                label="Approximate hourly employees"
-                htmlFor="hourlyEmployees"
-                error={errors.hourlyEmployees}
-              >
-                <select
-                  id="hourlyEmployees"
-                  name="hourlyEmployees"
-                  aria-invalid={Boolean(errors.hourlyEmployees)}
-                  aria-describedby={errors.hourlyEmployees ? "hourlyEmployees-error" : undefined}
-                  className={inputClasses}
-                  value={values.hourlyEmployees}
-                  onChange={(event) =>
-                    updateField(
-                      "hourlyEmployees",
-                      event.target.value as DemoRequestInput["hourlyEmployees"],
-                    )
-                  }
-                >
-                  <option value="">Select a range</option>
-                  {hourlyEmployeeBands.map((size) => (
-                    <option key={size} value={size}>
-                      {size}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-
-              <Field
-                label="Which workflow consumes the most manager time?"
-                htmlFor="frictionWorkflow"
-                error={errors.frictionWorkflow}
-                className="straw-span"
-              >
-                <select
-                  id="frictionWorkflow"
-                  name="frictionWorkflow"
-                  aria-invalid={Boolean(errors.frictionWorkflow)}
-                  aria-describedby={errors.frictionWorkflow ? "frictionWorkflow-error" : undefined}
-                  className={inputClasses}
-                  value={values.frictionWorkflow}
-                  onChange={(event) => {
-                    const value = event.target
-                      .value as DemoRequestInput["frictionWorkflow"];
-                    updateField("frictionWorkflow", value);
-                    if (value)
-                      trackEvent("demo_friction_workflow_select", {
-                        workflow: value,
-                      });
-                  }}
-                >
-                  <option value="">Select a workflow</option>
-                  {frictionWorkflows.map((workflow) => (
-                    <option key={workflow.value} value={workflow.value}>
-                      {workflow.label}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            </div>
 
             <Field
-              label="Optional message"
-              htmlFor="message"
-              error={errors.message}
+              label="Current tools"
+              htmlFor="currentTools"
+              error={errors.currentTools}
             >
-              <textarea
-                id="message"
-                name="message"
-                aria-invalid={Boolean(errors.message)}
-                aria-describedby={errors.message ? "message-error" : undefined}
-                rows={4}
+              <input
+                id="currentTools"
+                name="currentTools"
                 className={inputClasses}
-                value={values.message}
-                onChange={(event) => updateField("message", event.target.value)}
+                placeholder="Scheduling software, spreadsheets, POS…"
+                value={values.currentTools}
+                onChange={(event) =>
+                  updateField("currentTools", event.target.value)
+                }
+                aria-invalid={Boolean(errors.currentTools)}
+                aria-describedby={
+                  errors.currentTools ? "currentTools-error" : undefined
+                }
               />
             </Field>
           </div>
-        </details>
+        </fieldset>
 
         {/* Honeypot field — hidden from real users, only bots fill this in. */}
         <div className="straw-honeypot" aria-hidden="true">
@@ -518,7 +383,7 @@ export function DemoForm({ bookingUrl }: { bookingUrl?: string | null }) {
           <label
             htmlFor="consent"
           >
-            I agree to be contacted about Straw and have read the{" "}
+            I agree to be contacted about Straw by email and have read the{" "}
             <Link
               href="/legal/privacy"
             >
@@ -538,6 +403,8 @@ export function DemoForm({ bookingUrl }: { bookingUrl?: string | null }) {
 
         {status === "error" && serverMessage && (
           <p
+            ref={alertRef}
+            tabIndex={-1}
             role="alert"
             className="straw-alert"
           >
@@ -550,12 +417,12 @@ export function DemoForm({ bookingUrl }: { bookingUrl?: string | null }) {
           className="straw-submit"
           disabled={status === "submitting"}
         >
-          {status === "submitting" ? "Sending…" : "Send context"}
+          {status === "submitting" ? "Sending…" : "Request a demo"}
         </button>
 
         <p className="straw-note">
-          Fields marked * are required. We use this information to prepare your
-          walkthrough. You&apos;ll choose a meeting time after you submit.
+          Fields marked * are required. We&apos;ll use this to prepare your
+          walkthrough and email you to arrange it.
         </p>
       </form>
     </div>

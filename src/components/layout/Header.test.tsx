@@ -17,15 +17,15 @@ describe("Header links", () => {
         a.getAttribute("href"),
       ]),
     ).toEqual([
-      ["Product", "#product"],
       ["Industries", "#industries"],
-      ["How it works", "#how-it-works"],
+      ["Product", "#product"],
+      ["Getting started", "#getting-started"],
       ["About", "/about"],
       ["Contact us", "#contact"],
     ]);
     expect(screen.getByText("Straw")).toBeInTheDocument();
     expect(
-      screen.getAllByRole("link", { name: "Book a personalized demo" })[0],
+      screen.getAllByRole("link", { name: "Request a demo" })[0],
     ).toHaveAttribute("href", "/demo");
     expect(screen.queryByRole("link", { name: /log in/i })).toBeNull();
   });

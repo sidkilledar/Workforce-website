@@ -20,7 +20,7 @@ export async function generateMetadata({
   if (!industry) return {};
 
   return buildMetadata({
-    title: industry.name,
+    title: `AI assistant manager for ${industry.name.toLowerCase()}`,
     description: industry.description,
     path: `/industries/${industry.slug}`,
   });

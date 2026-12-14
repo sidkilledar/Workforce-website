@@ -1,6 +1,6 @@
 /**
  * About page copy. Edit this file to update the story; no layout changes needed.
- * Keep it factual: no invented dates, numbers, or titles.
+ * Keep it factual: no invented dates, numbers, or titles. Named customers: Olive & Vine, UC Davis Rec Sports, Mylapore.
  * To add a team photo, set `photo` to a path under public/ (e.g. "/team/maanit.jpg").
  */
 export const aboutContent = {
@@ -27,7 +27,7 @@ export const aboutContent = {
     {
       heading: "Where it's used",
       body: [
-        "A catering team and a campus recreation department use Straw today. The recreation team schedules hundreds of employees with it. We're building it for restaurants, catering and campus teams, because that's the work we know.",
+        "Olive & Vine, UC Davis Rec Sports, and Mylapore, a South Indian restaurant chain, use Straw today. UC Davis Rec Sports schedules hundreds of employees with it. We're building it for restaurants, catering and campus teams, because that's the work we know.",
       ],
     },
   ],

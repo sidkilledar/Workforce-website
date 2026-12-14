@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { demoRequestSchema } from "@/lib/validation";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { siteConfig } from "@/lib/site-config";
 import { sendDemoRequestConfirmation, sendDemoRequestNotification } from "@/lib/email";
 
 export const runtime = "nodejs";
@@ -53,19 +54,35 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ status: "success" }, { status: 200 });
   }
 
-  try {
-    await sendDemoRequestNotification(parsed.data);
-    await sendDemoRequestConfirmation(parsed.data);
-  } catch (error) {
-    console.error("Failed to send demo request email", error);
+  // The sales notification is the request itself: success is reported only
+  // once the email provider has accepted it.
+  const notification = await sendDemoRequestNotification(parsed.data);
+  if (!notification.ok) {
+    console.error("Demo request notification failed", {
+      reason: notification.reason,
+      detail: notification.detail,
+    });
     return NextResponse.json(
       {
         status: "error",
-        message: "We couldn't send your request right now. Please try again in a moment.",
+        message: `We couldn't send your request. Your details are still in the form, so you can try again, or email us at ${siteConfig.email}.`,
       },
-      { status: 502 },
+      { status: notification.reason === "not_configured" ? 503 : 502 },
     );
   }
 
-  return NextResponse.json({ status: "success" }, { status: 200 });
+  // The prospect confirmation is a courtesy. If it fails the request is
+  // already safely with us, so keep the success and log the failure.
+  const confirmation = await sendDemoRequestConfirmation(parsed.data);
+  if (!confirmation.ok) {
+    console.error("Demo request confirmation failed (request was delivered)", {
+      reason: confirmation.reason,
+      detail: confirmation.detail,
+    });
+  }
+
+  return NextResponse.json(
+    { status: "success", confirmationSent: confirmation.ok },
+    { status: 200 },
+  );
 }

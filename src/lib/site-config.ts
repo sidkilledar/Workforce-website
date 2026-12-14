@@ -1,4 +1,4 @@
-const DEFAULT_SITE_URL = "https://www.workforceos.com";
+const DEFAULT_SITE_URL = "https://strawapp.vercel.app";
 
 function resolveSiteUrl(): string {
   const candidate = process.env.NEXT_PUBLIC_SITE_URL?.trim();
@@ -12,12 +12,12 @@ function resolveSiteUrl(): string {
 
 export const siteConfig = {
   name: "Straw",
-  tagline: "The AI assistant manager for frontline operations",
+  tagline: "Your AI assistant manager for the whole operation",
   description:
-    "Straw is an AI assistant manager for frontline businesses. Use its built-in tools, connect the systems you already use, or combine both. It remembers how your organization works and helps run scheduling, communication, inventory, forecasting, and tasks, in the app, iMessage, or WhatsApp.",
+    "Straw helps restaurants, catering teams, and campus departments coordinate staffing, communication, inventory, forecasting, and daily tasks, with operating rules and approvals you control.",
   url: resolveSiteUrl(),
   ogImage: "/opengraph-image",
-  email: "hello@workforceos.com",
+  email: "strawapp.ai@gmail.com",
 } as const;
 
 export type NavLink = {
@@ -29,27 +29,22 @@ export const sectionIds = {
   product: "product",
   industries: "industries",
   hero: "hero",
-  connected: "connected",
-  problem: "problem",
-  capabilities: "capabilities",
-  intelligence: "intelligence",
-  howItWorks: "how-it-works",
-  authority: "ai-control",
-  implementation: "implementation",
+  gettingStarted: "getting-started",
+  rules: "rules",
   proof: "proof",
   faq: "faq",
   finalCta: "final-cta",
 } as const;
 
 export const navAnchors: NavLink[] = [
-  { label: "Product", href: `#${sectionIds.product}` },
   { label: "Industries", href: `#${sectionIds.industries}` },
-  { label: "How it works", href: `#${sectionIds.howItWorks}` },
+  { label: "Product", href: `#${sectionIds.product}` },
+  { label: "Getting started", href: `#${sectionIds.gettingStarted}` },
 ];
 
 export const ctaCopy = {
-  primary: "Book a personalized demo",
-  secondary: "Explore Straw",
+  primary: "Request a demo",
+  secondary: "See how Straw works",
 } as const;
 
 export const aboutNav: NavLink = { label: "About", href: "/about" };
@@ -71,13 +66,6 @@ export const footerNav: { title: string; links: NavLink[] }[] = [
   },
 ];
 
-export const locationBands = [
-  "1 location",
-  "2–5 locations",
-  "6–20 locations",
-  "20+ locations",
-] as const;
-
 export const hourlyEmployeeBands = [
   "Fewer than 25",
   "25–100",
@@ -85,31 +73,25 @@ export const hourlyEmployeeBands = [
   "500+",
 ] as const;
 
-export const frictionWorkflows = [
-  { value: "scheduling", label: "Building or filling schedules" },
-  { value: "call-outs", label: "Call-outs and emergency coverage" },
-  { value: "availability", label: "Staff availability" },
-  { value: "shift-changes", label: "Shift changes and approvals" },
-  { value: "communication", label: "Team communication" },
-  { value: "tasks", label: "Unfinished tasks or handoffs" },
-  { value: "forecasting", label: "Demand and labor forecasting" },
-  { value: "inventory", label: "Inventory and replenishment" },
-  { value: "other", label: "Another recurring workflow" },
-] as const;
-
 export const demoIndustries = [
-  { value: "catering", label: "Catering and event staffing" },
-  { value: "restaurant-groups", label: "Restaurant group" },
-  { value: "campus-sports", label: "Campus sports and recreation" },
-  { value: "other", label: "Another shift-based team" },
+  { value: "restaurant-groups", label: "Restaurants and cafés" },
+  { value: "catering", label: "Catering and events" },
+  { value: "campus-sports", label: "Campus departments and recreation" },
+  { value: "other", label: "Other" },
 ] as const;
 
 export const integrationCopy =
   "Use Straw's built-in tools, connect the systems you already use, or combine both. We assess compatibility and any custom requirements during setup.";
 
+/** Mailto link used wherever the site offers email as an alternative to the form. */
+export const contactMailto = {
+  href: `mailto:${siteConfig.email}`,
+  demoHref: `mailto:${siteConfig.email}?subject=${encodeURIComponent("Straw demo request")}`,
+} as const;
+
 export const footerContent = {
   descriptor:
-    "The assistant manager for restaurants, catering, and campus operations.",
+    "Your AI assistant manager for restaurants, catering, and campus operations.",
   legalLine: "Built for restaurants, catering, and campus teams.",
   legalLinks: [
     { label: "Privacy", href: "/legal/privacy" },

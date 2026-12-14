@@ -19,9 +19,9 @@ export default function PrivacyPage() {
       <LegalSection title="Information we collect">
         <p>
           When you request a demo, we collect the information you provide: your name,
-          work email, company, role or job title, industry, number of locations,
-          approximate hourly workforce size, current systems, the workflow creating
-          the most friction, and any message you choose to include.
+          email, organization, organization type, optionally your approximate team
+          size, current tools, and a description of the work you would like help
+          with, and your consent to be contacted.
         </p>
         <p>
           Our hosting and security systems may automatically receive basic technical

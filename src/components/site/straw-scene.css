@@ -1,0 +1,421 @@
+/* Straw product story. Scenes are driven by data-scene (0-5) on .scene. */
+.scene {
+  --sc-dark: #17251f;
+  --sc-card: #faf9f6;
+  --sc-ink: #20231f;
+  --sc-accent: #245c46;
+  --sc-warm: #b7791f;
+  --sc-line: color-mix(in srgb, var(--sc-ink) 16%, transparent);
+  container-type: inline-size;
+  display: grid;
+  gap: 0.9rem;
+  font-family: var(--font-plus-jakarta), system-ui, sans-serif;
+}
+
+.scene__stage {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  font-size: 1.5cqw;
+  color: var(--sc-ink);
+  background: var(--sc-dark);
+  border-radius: 24px;
+}
+
+.scene h4 {
+  margin: 0 0 0.5em;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 1.05em;
+  font-weight: 600;
+  color: var(--sc-accent);
+}
+
+.scene p {
+  margin: 0;
+}
+
+.scene__card {
+  --x: 36%;
+  --y: 8%;
+  --w: 28%;
+  --s: 1;
+  --r: 0deg;
+  --o: 1;
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  padding: 0.85em 1em;
+  opacity: var(--o);
+  background: var(--sc-card);
+  border: 1px solid var(--sc-line);
+  border-radius: 0.7em;
+  box-shadow: 0 0.6em 1.6em rgb(0 0 0 / 0.22);
+  transform: rotate(var(--r)) scale(var(--s));
+  transition:
+    left 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    top 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.5s ease;
+}
+
+.scene__card p {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.28em 0;
+  font-size: 0.82em;
+  line-height: 1.25;
+}
+
+.scene__card p span {
+  flex: 0 0 auto;
+}
+
+.scene__card p em {
+  margin-left: auto;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.scene__card--shifts p {
+  display: grid;
+  grid-template-columns: 2.4em 1fr auto;
+}
+
+.scene__card--shifts p i {
+  display: block;
+  height: 0.55em;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--sc-accent) 55%, transparent);
+  transition: background 0.5s ease;
+}
+
+.scene__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.35em;
+  height: 4.2em;
+}
+
+.scene__bars i {
+  flex: 1;
+  border-radius: 0.2em 0.2em 0 0;
+  background: color-mix(in srgb, var(--sc-accent) 55%, transparent);
+}
+
+.scene__bars i:last-child {
+  background: var(--sc-warm);
+}
+
+.is-check span::before {
+  content: "✓";
+  display: inline-grid;
+  place-items: center;
+  width: 1.2em;
+  height: 1.2em;
+  margin-right: 0.5em;
+  font-size: 0.9em;
+  color: #fff;
+  background: var(--sc-accent);
+  border-radius: 0.25em;
+}
+
+.scene__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.3em;
+}
+
+.scene__grid i {
+  height: 0.7em;
+  border-radius: 0.2em;
+  background: color-mix(in srgb, var(--sc-ink) 14%, transparent);
+}
+
+.scene__foot {
+  position: relative;
+  min-height: 2em;
+  margin-top: 0.5em;
+}
+
+.scene__badge,
+.scene__act {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transition: opacity 0.4s ease;
+}
+
+.scene__badge {
+  padding: 0.25em 0.6em;
+  font-size: 0.68em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--sc-warm);
+  border: 1px solid var(--sc-warm);
+  border-radius: 0.3em;
+}
+
+.scene__badge--prep,
+.scene__act {
+  opacity: 0;
+}
+
+.scene__act {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-size: 0.8em;
+}
+
+.scene__btn {
+  padding: 0.35em 0.9em;
+  font-weight: 700;
+  color: var(--sc-accent);
+  border: 1.5px solid var(--sc-accent);
+  border-radius: 0.4em;
+  transition: background 0.4s ease, color 0.4s ease;
+}
+
+.scene__ok {
+  padding: 0.3em 0.7em;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sc-accent);
+  border: 1.5px solid var(--sc-accent);
+  border-radius: 0.3em;
+  opacity: 0;
+  transform: rotate(-6deg) scale(1.4);
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.scene__brand {
+  --bs: 1;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 0.3em;
+  text-align: center;
+  white-space: nowrap;
+  color: #efe9dd;
+  transform: translate(-50%, -50%) scale(var(--bs));
+  transition: top 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.4s ease;
+}
+
+.scene__word {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 9em;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.scene__tag {
+  font-size: 1.15em;
+  letter-spacing: 0.08em;
+}
+
+.scene__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #b7791f;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.scene__line {
+  opacity: 0;
+  vector-effect: non-scaling-stroke;
+  transition: opacity 0.5s ease 0.3s;
+}
+
+.scene__chips {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  gap: 0.8em;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.scene__chips span {
+  padding: 0.55em 1.3em;
+  font-size: 1.35em;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--sc-card);
+  border-radius: 0.5em;
+  box-shadow: 0 0.6em 1.6em rgb(0 0 0 / 0.3);
+  opacity: 0;
+  transform: translateY(0.8em);
+  transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.scene__chips span::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-left: 0.7em;
+  border-radius: 50%;
+  background: var(--sc-warm);
+}
+
+/* Scene 0: cover */
+.scene__card--forecast { --x: 36%; --y: -24%; --o: 0; }
+.scene__card--tools { --x: 67%; --y: 110%; --o: 0; }
+.scene__card--shifts { --x: -3%; --y: -3%; --r: -5deg; }
+.scene__card--stock { --x: 75%; --y: -5%; --r: 4deg; }
+.scene__card--team { --x: -4%; --y: 78%; --r: 3deg; }
+.scene__card--today { --x: 76%; --y: 74%; --r: -4deg; }
+
+/* Scene 1: everything in one place */
+.scene[data-scene="1"] .scene__brand { top: 47%; --bs: 0.4; }
+.scene[data-scene="1"] .scene__card { --r: 0deg; }
+.scene[data-scene="1"] .scene__card--shifts { --x: 5%; --y: 8%; }
+.scene[data-scene="1"] .scene__card--forecast { --x: 36%; --y: 8%; --o: 1; }
+.scene[data-scene="1"] .scene__card--stock { --x: 67%; --y: 8%; }
+.scene[data-scene="1"] .scene__card--team { --x: 5%; --y: 68%; }
+.scene[data-scene="1"] .scene__card--today { --x: 36%; --y: 68%; }
+.scene[data-scene="1"] .scene__card--tools { --x: 67%; --y: 68%; --o: 1; }
+
+/* Scene 2: a busy day drives cover and a reorder */
+.scene[data-scene="2"] .scene__line { opacity: 1; }
+.scene[data-scene="2"] .scene__card--forecast { --x: 36%; --y: 3%; --o: 1; --r: 0deg; }
+.scene[data-scene="2"] .scene__card--shifts { --x: 7%; --y: 36%; --s: 1.08; --r: 0deg; }
+.scene[data-scene="2"] .scene__card--stock { --x: 65%; --y: 36%; --s: 1.08; --r: 0deg; }
+.scene[data-scene="2"] .scene__card--team { --x: 5%; --y: 78%; --o: 0.22; --r: 0deg; }
+.scene[data-scene="2"] .scene__card--today { --x: 36%; --y: 78%; --o: 0.22; --r: 0deg; }
+.scene[data-scene="2"] .scene__card--tools { --x: 67%; --y: 78%; --o: 0.22; --r: 0deg; }
+.scene:is([data-scene="2"], [data-scene="3"], [data-scene="4"], [data-scene="5"]) .scene__brand { opacity: 0; }
+.scene:is([data-scene="2"], [data-scene="3"]) .scene__badge--req { opacity: 0; }
+.scene:is([data-scene="2"], [data-scene="3"]) .scene__badge--prep { opacity: 1; }
+.scene:is([data-scene="2"], [data-scene="3"], [data-scene="4"], [data-scene="5"]) .scene__card--shifts .is-hot i {
+  background: var(--sc-warm);
+}
+.scene:is([data-scene="2"], [data-scene="3"], [data-scene="4"], [data-scene="5"]) .scene__card--stock .is-hot {
+  font-weight: 800;
+  color: var(--sc-warm);
+}
+
+/* Scene 3: the team is told, tasks assigned, records synced */
+.scene[data-scene="3"] .scene__card { --o: 0.2; --r: 0deg; --s: 1; }
+.scene[data-scene="3"] .scene__card--forecast { --x: 36%; --y: 8%; }
+.scene[data-scene="3"] .scene__card--shifts { --x: 5%; --y: 8%; }
+.scene[data-scene="3"] .scene__card--stock { --x: 67%; --y: 8%; }
+.scene[data-scene="3"] .scene__card--team { --x: 5%; --y: 68%; }
+.scene[data-scene="3"] .scene__card--today { --x: 36%; --y: 68%; }
+.scene[data-scene="3"] .scene__card--tools { --x: 67%; --y: 68%; }
+.scene[data-scene="3"] .scene__chips span { opacity: 1; transform: none; }
+.scene[data-scene="3"] .scene__chips span:nth-child(2) { transition-delay: 0.3s; }
+.scene[data-scene="3"] .scene__chips span:nth-child(3) { transition-delay: 0.6s; }
+
+/* Scenes 4-5: the manager approves */
+.scene:is([data-scene="4"], [data-scene="5"]) .scene__card { --o: 0.14; --r: 0deg; --s: 1; }
+.scene:is([data-scene="4"], [data-scene="5"]) .scene__card--forecast { --x: 36%; --y: 8%; }
+.scene:is([data-scene="4"], [data-scene="5"]) .scene__card--shifts { --x: 5%; --y: 8%; }
+.scene:is([data-scene="4"], [data-scene="5"]) .scene__card--team { --x: 5%; --y: 68%; }
+.scene:is([data-scene="4"], [data-scene="5"]) .scene__card--today { --x: 36%; --y: 68%; }
+.scene:is([data-scene="4"], [data-scene="5"]) .scene__card--tools { --x: 67%; --y: 68%; }
+.scene:is([data-scene="4"], [data-scene="5"]) .scene__card--stock {
+  --x: 36%;
+  --y: 36%;
+  --o: 1;
+  --s: 1.85;
+}
+.scene:is([data-scene="4"], [data-scene="5"]) .scene__badge { opacity: 0; }
+.scene:is([data-scene="4"], [data-scene="5"]) .scene__act { opacity: 1; }
+.scene[data-scene="5"] .scene__btn { color: #fff; background: var(--sc-accent); }
+.scene[data-scene="5"] .scene__ok { opacity: 1; transform: rotate(-6deg) scale(1); }
+
+.scene__caption {
+  min-height: 3.3em;
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  color: var(--sc-ink);
+}
+
+.scene__toggle {
+  justify-self: start;
+  padding: 0.25rem 0;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--sc-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.scene__toggle:focus-visible {
+  outline: 3px solid var(--sc-accent);
+  outline-offset: 3px;
+}
+
+/* Narrow screens: two columns, taller stage */
+@container (max-width: 560px) {
+  .scene__stage { aspect-ratio: 4 / 5; font-size: 3.2cqw; }
+  .scene__lines { display: none; }
+  .scene__card { --w: 44%; }
+  .scene__word { font-size: 7em; }
+  .scene__tag { font-size: 1em; letter-spacing: 0.04em; }
+  .scene__card--shifts { --x: -10%; --y: -2%; }
+  .scene__card--stock { --x: 64%; --y: -3%; }
+  .scene__card--team { --x: -10%; --y: 82%; }
+  .scene__card--today { --x: 62%; --y: 80%; }
+  .scene__card--forecast { --x: 28%; --y: -30%; }
+  .scene__card--tools { --x: 52%; --y: 110%; }
+
+  .scene[data-scene="1"] .scene__brand { top: 88%; --bs: 0.5; }
+  .scene[data-scene="1"] .scene__card--forecast { --x: 52%; --y: 3%; }
+  .scene[data-scene="1"] .scene__card--shifts { --x: 4%; --y: 3%; }
+  .scene[data-scene="1"] .scene__card--stock { --x: 4%; --y: 27%; }
+  .scene[data-scene="1"] .scene__card--team { --x: 52%; --y: 27%; }
+  .scene[data-scene="1"] .scene__card--today { --x: 4%; --y: 53%; }
+  .scene[data-scene="1"] .scene__card--tools { --x: 52%; --y: 53%; }
+
+  .scene[data-scene="2"] .scene__card--forecast { --x: 28%; --y: 3%; }
+  .scene[data-scene="2"] .scene__card--shifts { --x: 4%; --y: 29%; --s: 1; }
+  .scene[data-scene="2"] .scene__card--stock { --x: 52%; --y: 29%; --s: 1; }
+  .scene[data-scene="2"] .scene__card--team { --x: 4%; --y: 78%; }
+  .scene[data-scene="2"] .scene__card--today { --x: 52%; --y: 78%; }
+  .scene[data-scene="2"] .scene__card--tools { --x: 28%; --y: 100%; --o: 0; }
+
+  .scene[data-scene="3"] .scene__card--forecast { --x: 52%; --y: 3%; }
+  .scene[data-scene="3"] .scene__card--shifts { --x: 4%; --y: 3%; }
+  .scene[data-scene="3"] .scene__card--stock { --x: 4%; --y: 27%; }
+  .scene[data-scene="3"] .scene__card--team { --x: 52%; --y: 27%; }
+  .scene[data-scene="3"] .scene__card--today { --x: 4%; --y: 53%; }
+  .scene[data-scene="3"] .scene__card--tools { --x: 52%; --y: 53%; }
+
+  .scene:is([data-scene="4"], [data-scene="5"]) .scene__card--forecast { --x: 52%; --y: 3%; }
+  .scene:is([data-scene="4"], [data-scene="5"]) .scene__card--shifts { --x: 4%; --y: 3%; }
+  .scene:is([data-scene="4"], [data-scene="5"]) .scene__card--team { --x: 52%; --y: 27%; }
+  .scene:is([data-scene="4"], [data-scene="5"]) .scene__card--today { --x: 4%; --y: 53%; }
+  .scene:is([data-scene="4"], [data-scene="5"]) .scene__card--tools { --x: 52%; --y: 53%; }
+  .scene:is([data-scene="4"], [data-scene="5"]) .scene__card--stock { --x: 24%; --y: 36%; --s: 1.9; }
+}
+
+/* Reduced motion: no sliding or zooming, just quick fades between scenes. */
+@media (prefers-reduced-motion: reduce) {
+  .scene__card,
+  .scene__brand,
+  .scene__chips span,
+  .scene__ok,
+  .scene__badge,
+  .scene__act,
+  .scene__line {
+    transition: opacity 0.3s ease;
+  }
+}

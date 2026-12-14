@@ -16,25 +16,35 @@ beforeEach(() => {
 
 async function fillValidForm(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText(/full name/i), "Jamie Rivera");
-  await user.type(screen.getByLabelText(/work email/i), "jamie@example.com");
+  await user.type(screen.getByLabelText(/^email \*$/i), "jamie@example.com");
   await user.type(screen.getByLabelText(/^organization \*$/i), "Rivera Restaurant Group");
   await user.selectOptions(screen.getByLabelText(/organization type/i), "restaurant-groups");
-  await user.type(
-    screen.getByLabelText(/what would you like straw to help with/i),
-    "Shift swaps and daily handoffs across our cafés.",
-  );
   await user.click(screen.getByLabelText(/i agree to be contacted/i));
 }
 
 describe("DemoForm", () => {
-  it("keeps qualification collapsed and reveals it on request", async () => {
+  it("asks only for the shortened set of fields", () => {
+    render(<DemoForm />);
+    for (const label of [/full name/i, /^email \*$/i, /^organization \*$/i, /organization type/i]) {
+      expect(screen.getByLabelText(label)).toBeRequired();
+    }
+    for (const label of [/what would you like straw to help with/i, /team size/i, /current tools/i]) {
+      expect(screen.getByLabelText(label)).not.toBeRequired();
+    }
+    expect(screen.getAllByLabelText(/team size/i)).toHaveLength(1);
+    for (const gone of [/role/i, /number of locations/i, /consumes the most manager time/i, /optional message/i]) {
+      expect(screen.queryByLabelText(gone)).not.toBeInTheDocument();
+    }
+    expect(screen.queryByText(/add more context/i)).not.toBeInTheDocument();
+  });
+
+  it("submits without a workflow description", async () => {
     const user = userEvent.setup();
     render(<DemoForm />);
-    const context = screen.getByText("Add more context").closest("details");
-    expect(context).not.toHaveAttribute("open");
-    await user.click(screen.getByText("Add more context"));
-    expect(context).toHaveAttribute("open");
-    expect(screen.getByLabelText(/role or job title/i)).toBeVisible();
+    await fillValidForm(user);
+    expect(screen.getByLabelText(/what would you like straw to help with/i)).toHaveValue("");
+    await user.click(screen.getByRole("button", { name: /request a demo/i }));
+    expect(await screen.findByRole("heading", { name: /request received/i })).toBeInTheDocument();
   });
 
   it("prevents duplicate submission while delivery is pending", async () => {
@@ -42,32 +52,67 @@ describe("DemoForm", () => {
     const user = userEvent.setup();
     render(<DemoForm />);
     await fillValidForm(user);
-    await user.click(screen.getByRole("button", { name: /send context/i }));
+    await user.click(screen.getByRole("button", { name: /request a demo/i }));
     expect(screen.getByRole("button", { name: /sending/i })).toBeDisabled();
+    // Pressing Enter in a field must not start a second request either.
+    await user.type(screen.getByLabelText(/full name/i), "{Enter}");
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
-  it("reveals and focuses invalid optional context returned by the server", async () => {
+  it("keeps everything the visitor typed when delivery fails", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: false,
+        status: 502,
+        json: async () => ({ status: "error", message: "We couldn't send your request." }),
+      }),
+    );
+    const user = userEvent.setup();
+    render(<DemoForm />);
+    await fillValidForm(user);
+    await user.type(screen.getByLabelText(/current tools/i), "Spreadsheets");
+    await user.click(screen.getByRole("button", { name: /request a demo/i }));
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(screen.getByLabelText(/full name/i)).toHaveValue("Jamie Rivera");
+    expect(screen.getByLabelText(/^email \*$/i)).toHaveValue("jamie@example.com");
+    expect(screen.getByLabelText(/^organization \*$/i)).toHaveValue("Rivera Restaurant Group");
+    expect(screen.getByLabelText(/organization type/i)).toHaveValue("restaurant-groups");
+    expect(screen.getByLabelText(/current tools/i)).toHaveValue("Spreadsheets");
+    expect(screen.getByLabelText(/i agree to be contacted/i)).toBeChecked();
+    expect(screen.getByRole("button", { name: /request a demo/i })).toBeEnabled();
+  });
+
+  it("recovers from a network error with the form intact", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+    const user = userEvent.setup();
+    render(<DemoForm />);
+    await fillValidForm(user);
+    await user.click(screen.getByRole("button", { name: /request a demo/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/strawapp\.ai@gmail\.com/);
+    expect(screen.getByLabelText(/full name/i)).toHaveValue("Jamie Rivera");
+  });
+
+  it("focuses a field the server rejects", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
       ok: false, status: 400,
-      json: async () => ({ message: "Review your details.", fieldErrors: { role: "Role is too long." } }),
+      json: async () => ({ message: "Review your details.", fieldErrors: { currentTools: "Keep this under 300 characters." } }),
     }));
     const user = userEvent.setup();
     render(<DemoForm />);
     await fillValidForm(user);
-    await user.click(screen.getByRole("button", { name: /send context/i }));
-    await waitFor(() => expect(screen.getByLabelText(/role or job title/i)).toHaveFocus());
-    expect(screen.getByText("Add more context").closest("details")).toHaveAttribute("open");
+    await user.click(screen.getByRole("button", { name: /request a demo/i }));
+    await waitFor(() => expect(screen.getByLabelText(/current tools/i)).toHaveFocus());
   });
 
   it("shows validation errors when submitted empty", async () => {
     const user = userEvent.setup();
     render(<DemoForm />);
 
-    await user.click(screen.getByRole("button", { name: /send context/i }));
+    await user.click(screen.getByRole("button", { name: /request a demo/i }));
 
     expect(await screen.findByText(/enter your full name/i)).toBeInTheDocument();
-    expect(screen.getByText(/enter your work email/i)).toBeInTheDocument();
+    expect(screen.getByText(/enter your email/i)).toBeInTheDocument();
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -76,7 +121,7 @@ describe("DemoForm", () => {
     render(<DemoForm />);
 
     await fillValidForm(user);
-    await user.click(screen.getByRole("button", { name: /send context/i }));
+    await user.click(screen.getByRole("button", { name: /request a demo/i }));
 
     await waitFor(() => {
       expect(screen.getByText(/request received/i)).toBeInTheDocument();
@@ -87,27 +132,35 @@ describe("DemoForm", () => {
     );
   });
 
-  it("exposes the calendar link after success when a booking URL is configured", async () => {
-    const user = userEvent.setup();
-    render(<DemoForm bookingUrl="https://cal.example.com/straw" />);
-    await fillValidForm(user);
-    await user.click(screen.getByRole("button", { name: /send context/i }));
-
-    const link = await screen.findByRole("link", { name: "Choose a meeting time" });
-    expect(link).toHaveAttribute("href", "https://cal.example.com/straw");
-    expect(screen.getByText(/your context has been sent\. choose a meeting time to complete your booking\./i)).toBeInTheDocument();
-    expect(link.getAttribute("href")).not.toMatch(/jamie|example\.com\/straw\?/i);
-  });
-
-  it("shows request receipt only, with no calendar link, when no booking URL is set", async () => {
+  it("promises an email to arrange a walkthrough, never a calendar", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true, status: 200,
+      json: async () => ({ status: "success", confirmationSent: true }),
+    }));
     const user = userEvent.setup();
     render(<DemoForm />);
     await fillValidForm(user);
-    await user.click(screen.getByRole("button", { name: /send context/i }));
+    await user.click(screen.getByRole("button", { name: /request a demo/i }));
 
     expect(await screen.findByRole("heading", { name: /request received/i })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /choose a meeting time/i })).not.toBeInTheDocument();
-    expect(screen.getByText(/not a booked appointment/i)).toBeInTheDocument();
+    expect(screen.getByText(/email you at/i)).toHaveTextContent("jamie@example.com");
+    expect(screen.getByText(/confirmation is on its way/i)).toBeInTheDocument();
+    expect(screen.queryByText(/choose a (meeting )?time|calendar/i)).not.toBeInTheDocument();
+  });
+
+  it("does not claim a confirmation email when it could not be sent", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+      ok: true, status: 200,
+      json: async () => ({ status: "success", confirmationSent: false }),
+    }));
+    const user = userEvent.setup();
+    render(<DemoForm />);
+    await fillValidForm(user);
+    await user.click(screen.getByRole("button", { name: /request a demo/i }));
+
+    await screen.findByRole("heading", { name: /request received/i });
+    expect(screen.queryByText(/confirmation is on its way/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/couldn't send a confirmation email/i)).toBeInTheDocument();
   });
 
   it("allows retry after a failed submission", async () => {
@@ -119,9 +172,9 @@ describe("DemoForm", () => {
     const user = userEvent.setup();
     render(<DemoForm />);
     await fillValidForm(user);
-    await user.click(screen.getByRole("button", { name: /send context/i }));
+    await user.click(screen.getByRole("button", { name: /request a demo/i }));
     expect(await screen.findByRole("alert")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /send context/i }));
+    await user.click(screen.getByRole("button", { name: /request a demo/i }));
     expect(await screen.findByRole("heading", { name: /request received/i })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -140,7 +193,7 @@ describe("DemoForm", () => {
     render(<DemoForm />);
 
     await fillValidForm(user);
-    await user.click(screen.getByRole("button", { name: /send context/i }));
+    await user.click(screen.getByRole("button", { name: /request a demo/i }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       /couldn't send your request/i,
@@ -151,7 +204,7 @@ describe("DemoForm", () => {
     const user = userEvent.setup();
     render(<DemoForm />);
 
-    await user.click(screen.getByRole("button", { name: /send context/i }));
+    await user.click(screen.getByRole("button", { name: /request a demo/i }));
 
     await waitFor(() => {
       expect(screen.getByLabelText(/full name/i)).toHaveFocus();
@@ -163,26 +216,28 @@ describe("DemoForm", () => {
     render(<DemoForm />);
 
     await fillValidForm(user);
-    await user.click(screen.getByRole("button", { name: /send context/i }));
+    await user.click(screen.getByRole("button", { name: /request a demo/i }));
 
     await waitFor(() => {
       expect(screen.getByRole("heading", { name: /request received/i })).toHaveFocus();
     });
   });
+});
 
-  it("returns to an empty form after choosing to submit another request", async () => {
+describe("DemoForm scheduling link", () => {
+  it("offers a schedule-a-meeting button after success only when a link is configured", async () => {
     const user = userEvent.setup();
-    render(<DemoForm />);
-
+    const { unmount } = render(<DemoForm bookingUrl="https://cal.example.com/straw" />);
     await fillValidForm(user);
-    await user.click(screen.getByRole("button", { name: /send context/i }));
+    await user.click(screen.getByRole("button", { name: /request a demo/i }));
+    const link = await screen.findByRole("link", { name: "Schedule a meeting" });
+    expect(link).toHaveAttribute("href", "https://cal.example.com/straw");
+    unmount();
 
-    await waitFor(() => {
-      expect(screen.getByRole("heading", { name: /request received/i })).toBeInTheDocument();
-    });
-
-    await user.click(screen.getByRole("button", { name: /submit another request/i }));
-
-    expect(screen.getByLabelText(/full name/i)).toHaveValue("");
+    render(<DemoForm />);
+    await fillValidForm(user);
+    await user.click(screen.getByRole("button", { name: /request a demo/i }));
+    await screen.findByRole("heading", { name: /request received/i });
+    expect(screen.queryByRole("link", { name: "Schedule a meeting" })).not.toBeInTheDocument();
   });
 });

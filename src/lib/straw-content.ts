@@ -1,16 +1,21 @@
 export type StrawIndustry = {
   slug: "restaurants" | "catering" | "campus";
   name: string;
+  /** Opening benefit: the first thing a visitor from a call should read. */
   headline: string;
   description: string;
+  /** Short, operational benefit for the homepage industry cards. */
+  cardBenefit: string;
   workflows: { title: string; description: string }[];
-  proof: { headline: string; description: string };
-  demoWorkflow:
-    | "scheduling"
-    | "communication"
-    | "inventory"
-    | "forecasting"
-    | "tasks";
+  /** Customer-reported evidence. Omit where no verified evidence exists. */
+  proof?: {
+    customer: string;
+    headline: string;
+    description: string;
+    note?: string;
+  };
+  /** Setup guidance specific to this kind of operation. */
+  setupNote: string;
 };
 
 export const strawIndustries: StrawIndustry[] = [
@@ -19,45 +24,48 @@ export const strawIndustries: StrawIndustry[] = [
     name: "Restaurants & cafés",
     headline: "Keep the floor staffed, stocked, and on task.",
     description:
-      "Straw reads demand, watches inventory, and keeps staffing and daily tasks moving so managers can spend their shifts with guests and teams.",
+      "Straw helps restaurant and café managers cover call-outs, watch inventory, anticipate busy periods, and follow up on daily tasks, with rules and approvals you control.",
+    cardBenefit: "Cover call-outs fast and keep stock and daily tasks on track.",
     workflows: [
       {
-        title: "Demand",
+        title: "Coverage",
         description:
-          "Forecast busy and slow periods so schedules and prep match what the day is likely to bring.",
+          "When someone calls out, Straw finds eligible people, messages them, and asks you to approve the replacement.",
       },
       {
-        title: "Inventory",
+        title: "Stock and demand",
         description:
-          "Track what is running low and prepare reorders for approval before the shelf is empty.",
+          "Spot what is running low, prepare reorders for approval, and see how expected demand compares with scheduled coverage.",
       },
       {
-        title: "Staffing and tasks",
+        title: "Daily tasks",
         description:
-          "Fill open shifts, message the team, and follow up on opening, closing, and prep tasks.",
+          "Follow up on opening, closing, and prep tasks, and see who owns what is still open.",
       },
     ],
     proof: {
-      headline: "More time on the floor",
-      description:
-        "Customers report that Straw gives managers more time on the floor and less time on back-office coordination.",
+      customer: "Mylapore",
+      headline: "Mylapore uses Straw",
+      description: "Mylapore, a South Indian restaurant chain, uses Straw.",
     },
-    demoWorkflow: "forecasting",
+    setupNote:
+      "Setup starts with the schedule, roles, and tasks you run today, whether they live in Straw's tools or your own.",
   },
   {
     slug: "catering",
     name: "Catering & events",
-    headline: "Staff every event, even when headcounts change.",
+    headline: "Coordinate crews when event plans change.",
     description:
-      "Straw matches people to events, adjusts when guest counts move, and keeps coverage visible across every job on the calendar.",
+      "Straw helps catering teams crew each event from availability and qualifications, then adjusts staffing when guest counts or details change, with your approval.",
+    cardBenefit: "Crew each event and adjust staffing when the plan changes.",
     workflows: [
       {
-        title: "Event staffing",
+        title: "Event crews",
         description:
-          "Build crews for each event from availability, roles, and qualifications.",
+          "Build a crew for each event from availability, roles, and qualifications.",
       },
       {
-        title: "Headcount changes",
+        title: "Plan changes",
         description:
           "When a guest count shifts, Straw proposes the staffing change for approval, then messages the people affected.",
       },
@@ -68,18 +76,21 @@ export const strawIndustries: StrawIndustry[] = [
       },
     ],
     proof: {
-      headline: "10–15 operations hours saved weekly",
-      description:
-        "A catering customer reports saving 10–15 operations hours every week.",
+      customer: "Olive & Vine",
+      headline: "Olive & Vine saves 10–15 operations hours weekly",
+      description: "Olive & Vine, a catering team, reports saving 10–15 operations hours every week.",
+      note: "Customer-reported and specific to that operation.",
     },
-    demoWorkflow: "scheduling",
+    setupNote:
+      "Setup starts with how you crew events today, including how events are planned and the qualifications you require.",
   },
   {
     slug: "campus",
     name: "Campus departments & recreation",
-    headline: "Schedule student teams around real lives.",
+    headline: "Schedule student teams around availability and qualifications.",
     description:
-      "Straw works with student availability, qualification requirements, and recurring programs so departments stay staffed through every term.",
+      "Straw helps campus departments build schedules around changing class timetables and required certifications, and carry recurring programs forward term to term.",
+    cardBenefit: "Schedule student teams around classes and required qualifications.",
     workflows: [
       {
         title: "Student availability",
@@ -98,10 +109,13 @@ export const strawIndustries: StrawIndustry[] = [
       },
     ],
     proof: {
-      headline: "Hundreds of employees scheduled",
+      customer: "UC Davis Rec Sports",
+      headline: "UC Davis Rec Sports schedules hundreds of employees",
       description:
-        "Straw is used to schedule hundreds of employees across campus operations.",
+        "UC Davis Rec Sports uses Straw to schedule hundreds of employees.",
+      note: "Customer-reported. This describes scheduling scale, not the number of active software users.",
     },
-    demoWorkflow: "scheduling",
+    setupNote:
+      "Setup starts with how student availability and required certifications are tracked today.",
   },
 ];

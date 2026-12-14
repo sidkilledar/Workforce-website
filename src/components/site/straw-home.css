@@ -1,4 +1,4 @@
-/* Straw homepage. One layer: tokens, layout, art slots, hero conversation. */
+/* Straw homepage. One layer: tokens, layout, art slots. */
 .straw-home {
   --_bg: #faf9f6;
   --_surface: #ffffff;
@@ -172,154 +172,6 @@
   color: var(--_muted);
 }
 
-.straw-home__conversation {
-  padding-bottom: var(--_space);
-}
-
-/* Hero conversation */
-.straw-chat {
-  max-width: 56rem;
-  margin: 0 auto;
-}
-
-.straw-chat__surface {
-  padding: clamp(1rem, 3vw, 2.5rem);
-  background: var(--_accent-soft);
-  border-radius: 24px;
-}
-
-.straw-chat__head {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1.25rem;
-}
-
-.straw-chat__avatar {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  font-size: 1rem;
-  font-weight: 800;
-  color: #fff;
-  background: var(--_accent);
-  border-radius: 50%;
-}
-
-.straw-chat__name {
-  font-weight: 700;
-}
-
-.straw-chat__list {
-  display: grid;
-  gap: 1rem;
-}
-
-.straw-chat__row,
-.straw-chat__receipt {
-  opacity: 1;
-  transition: opacity 300ms ease, transform 300ms ease;
-}
-
-.straw-chat__row[data-revealed="false"],
-.straw-chat__receipt[data-revealed="false"] {
-  visibility: hidden;
-  opacity: 0;
-  transform: translateY(6px);
-}
-
-.straw-chat__row {
-  display: grid;
-  gap: 0.25rem;
-  justify-items: start;
-}
-
-.straw-chat__row--you {
-  justify-items: end;
-}
-
-.straw-chat__sender {
-  padding-inline: 0.5rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--_muted);
-}
-
-.straw-chat__bubble {
-  max-width: min(36rem, 88%);
-  padding: 0.875rem 1.125rem;
-  font-size: 1rem;
-  line-height: 1.5;
-  background: var(--_surface);
-  border: 1px solid var(--_line);
-  border-radius: 18px 18px 18px 6px;
-}
-
-.straw-chat__row--you .straw-chat__bubble {
-  color: #fff;
-  background: var(--_accent);
-  border-color: var(--_accent);
-  border-radius: 18px 18px 6px 18px;
-}
-
-.straw-chat__receipt {
-  justify-self: center;
-  max-width: 100%;
-  padding: 0.625rem 1rem;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  text-align: center;
-  color: var(--_accent);
-  background: var(--_surface);
-  border: 1px solid color-mix(in srgb, var(--_accent) 40%, transparent);
-  border-radius: 8px;
-}
-
-.straw-chat__foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  margin-top: 1rem;
-  padding-inline: 0.5rem;
-  font-size: 0.875rem;
-  color: var(--_muted);
-}
-
-.straw-chat__foot p {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-}
-
-.straw-chat__controls {
-  display: flex;
-  gap: 0.25rem;
-}
-
-.straw-chat__controls button {
-  min-height: 44px;
-  padding: 0 0.875rem;
-  font: inherit;
-  font-weight: 600;
-  color: var(--_accent);
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-
-.straw-chat__controls button:hover:not(:disabled) {
-  text-decoration: underline;
-}
-
-.straw-chat__controls button:disabled {
-  color: var(--_muted);
-  cursor: default;
-}
-
-/* Editorial artwork keeps its reserved ratio while loading. */
 .straw-art {
   position: relative;
   width: 100%;
@@ -576,75 +428,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .straw-chat__row,
-  .straw-chat__receipt,
   .straw-home__btn {
     transition: none;
-  }
-}
-
-/* Live demo */
-.straw-home__live {
-  display: grid;
-  gap: 2rem;
-}
-
-.straw-home__video {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  background: var(--_dark);
-  border-radius: 24px;
-}
-
-.straw-home__video video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.straw-home__video-empty {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  gap: 0.5rem;
-  padding: 1.5rem;
-  text-align: center;
-  color: #fff;
-}
-
-.straw-home__video-empty p {
-  color: rgb(255 255 255 / 0.75);
-}
-
-.straw-home__chapters {
-  display: grid;
-  gap: 1.25rem;
-  counter-reset: chapter;
-}
-
-.straw-home__chapters li {
-  display: grid;
-  gap: 0.25rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--_line);
-}
-
-.straw-home__chapters p {
-  color: var(--_muted);
-}
-
-@media (min-width: 720px) {
-  .straw-home__chapters {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem 2rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .straw-home__chapters {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -706,5 +491,98 @@
 
   .straw-about__team {
     grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* Explorer section */
+.straw-home__explorer-intro {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 44rem;
+  margin-bottom: 2rem;
+}
+
+.straw-home__explorer-intro p {
+  color: var(--_muted);
+}
+
+/* Customer evidence */
+.straw-home__evidence-list {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.straw-home__evidence-list li {
+  display: grid;
+  gap: 0.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--_line);
+}
+
+.straw-home__evidence-list strong {
+  font-family: var(--font-fraunces), serif;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  line-height: 1.15;
+}
+
+.straw-home__evidence-list span {
+  color: var(--_muted);
+}
+
+/* Operating rules and approvals */
+.straw-home__rules-side {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.straw-home__boundaries {
+  display: grid;
+}
+
+.straw-home__boundaries > div {
+  display: grid;
+  gap: 0.125rem;
+  padding-block: 0.875rem;
+  border-top: 1px solid var(--_line);
+}
+
+.straw-home__boundaries dt {
+  font-weight: 700;
+}
+
+.straw-home__boundaries dd {
+  color: var(--_muted);
+}
+
+/* Getting started */
+.straw-home__setup-intro {
+  max-width: 44rem;
+  margin-bottom: 2.5rem;
+  color: var(--_muted);
+}
+
+/* Final CTA email alternative */
+.straw-home__email {
+  margin-top: -0.75rem;
+  font-size: 1rem;
+  color: rgb(255 255 255 / 0.85);
+}
+
+.straw-home__email a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.straw-home__email a:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (min-width: 900px) {
+  .straw-home__evidence-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
   }
 }

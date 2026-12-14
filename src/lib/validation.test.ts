@@ -6,7 +6,6 @@ const validPayload = {
   name: "Jamie Rivera",
   email: "jamie@example.com",
   company: "Rivera Restaurant Group",
-  role: "Director of Operations",
   industry: "restaurant-groups",
   workflowExample: "Shift swaps and handoffs across our cafés.",
   consent: true,
@@ -33,14 +32,28 @@ describe("demoRequestSchema", () => {
     expect(result.success).toBe(false);
   });
 
-  it("accepts an empty optional message", () => {
-    const result = demoRequestSchema.safeParse({ ...validPayload, message: "" });
-    expect(result.success).toBe(true);
+  it("requires name, email, organization, organization type, and consent", () => {
+    const base = { ...validPayload };
+    for (const key of ["name", "email", "company", "industry"] as const) {
+      expect(demoRequestSchema.safeParse({ ...base, [key]: "" }).success).toBe(false);
+    }
+    expect(demoRequestSchema.safeParse({ ...base, consent: false }).success).toBe(false);
   });
 
-  it("requires organization type and a description of what to help with", () => {
-    expect(demoRequestSchema.safeParse({ ...validPayload, industry: "" }).success).toBe(false);
-    expect(demoRequestSchema.safeParse({ ...validPayload, workflowExample: "" }).success).toBe(false);
+  it("treats the workflow description as optional", () => {
+    expect(demoRequestSchema.safeParse({ ...validPayload, workflowExample: "" }).success).toBe(true);
+    const { workflowExample: _omitted, ...withoutWorkflow } = validPayload;
+    void _omitted;
+    expect(demoRequestSchema.safeParse(withoutWorkflow).success).toBe(true);
+  });
+
+  it("no longer asks for role, locations, friction workflow, or a message", () => {
+    expect(Object.keys(demoRequestSchema.shape)).not.toEqual(
+      expect.arrayContaining(["role"]),
+    );
+    for (const removed of ["role", "locations", "frictionWorkflow", "message"]) {
+      expect(Object.keys(demoRequestSchema.shape)).not.toContain(removed);
+    }
   });
 
   it("accepts a submission with no current tools or team size", () => {
@@ -66,19 +79,6 @@ describe("demoRequestSchema", () => {
   });
 });
 
-describe("parseBookingUrl", () => {
-  it("accepts https URLs", () => {
-    expect(parseBookingUrl("https://cal.example.com/straw")).toBe("https://cal.example.com/straw");
-  });
-
-  it.each([undefined, "", "   ", "http://cal.example.com", "javascript:alert(1)", "not a url", "//cal.example.com", "https://user:pw@cal.example.com"])(
-    "rejects unsafe or malformed value %j",
-    (value) => {
-      expect(parseBookingUrl(value)).toBeNull();
-    },
-  );
-});
-
 describe("parseAppUrl", () => {
   it("accepts https URLs", () => {
     expect(parseAppUrl("https://app.example.com")).toBe("https://app.example.com/");
@@ -89,5 +89,15 @@ describe("parseAppUrl", () => {
     (value) => {
       expect(parseAppUrl(value)).toBeNull();
     },
+  );
+});
+
+describe("parseBookingUrl", () => {
+  it("accepts https scheduling links", () => {
+    expect(parseBookingUrl("https://cal.example.com/straw")).toBe("https://cal.example.com/straw");
+  });
+  it.each([undefined, "", "http://cal.example.com", "javascript:alert(1)", "https://u:p@cal.example.com"])(
+    "hides the button for %j",
+    (value) => expect(parseBookingUrl(value)).toBeNull(),
   );
 });

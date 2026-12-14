@@ -150,3 +150,16 @@
     grid-template-columns: 1fr;
   }
 }
+.straw-industry__email {
+  margin-top: 20px;
+}
+.straw-industry__email a {
+  color: var(--si-accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.straw-industry__email a:focus-visible {
+  outline: 3px solid var(--si-accent);
+  outline-offset: 3px;
+}

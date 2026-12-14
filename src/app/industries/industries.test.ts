@@ -4,8 +4,8 @@ import sitemap from "../sitemap";
 import { strawIndustries } from "@/lib/straw-content";
 import { industrySetupSteps } from "@/components/site/IndustryPage";
 
-vi.mock("@/components/site/StrawProductDemo", () => ({
-  StrawProductDemo: () => null,
+vi.mock("@/components/site/StrawScene", () => ({
+  StrawScene: () => null,
 }));
 vi.mock("next/navigation", () => ({
   notFound: () => {
@@ -19,11 +19,26 @@ describe("industry content", () => {
   it("has exactly the three valid industries", () => {
     expect(strawIndustries.map((i) => i.slug).sort()).toEqual([...slugs].sort());
   });
-  it("has three workflows and a proof for each", () => {
+  it("has three workflows for each", () => {
     for (const i of strawIndustries) {
       expect(i.workflows).toHaveLength(3);
-      expect(i.proof.headline).toBeTruthy();
     }
+  });
+  it("uses the agreed opening benefit for each", () => {
+    const by = Object.fromEntries(strawIndustries.map((i) => [i.slug, i]));
+    expect(by.restaurants.headline).toBe("Keep the floor staffed, stocked, and on task.");
+    expect(by.catering.headline).toBe("Coordinate crews when event plans change.");
+    expect(by.campus.headline).toBe(
+      "Schedule student teams around availability and qualifications.",
+    );
+  });
+  it("only attaches results the project records support", () => {
+    const by = Object.fromEntries(strawIndustries.map((i) => [i.slug, i]));
+    expect(by.restaurants.proof?.headline).toBe("Mylapore uses Straw");
+    expect(by.catering.proof?.headline).toContain("Olive & Vine");
+    expect(by.catering.proof?.headline).toContain("10–15 operations hours");
+    expect(by.campus.proof?.headline).toContain("UC Davis Rec Sports");
+    expect(by.campus.proof?.headline).toContain("hundreds of employees");
   });
   it("has four setup steps", () => {
     expect(industrySetupSteps).toHaveLength(4);
@@ -67,7 +82,9 @@ describe("industry route", () => {
       await mod.default({ params: Promise.resolve({ industry: "campus" }) }),
     );
     expect(html.match(/href="\/demo"/g)?.length).toBe(2);
-    expect(html).toContain("Book a personalized demo");
+    expect(html).toContain("Request a demo");
+    expect(html).toContain("mailto:strawapp.ai@gmail.com");
+    expect(html).not.toMatch(/coming soon|Book a personalized demo/i);
     expect(html).toContain("/industries/restaurants");
     expect(html).toContain("/industries/catering");
   });

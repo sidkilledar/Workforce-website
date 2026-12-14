@@ -51,6 +51,7 @@ export function softwareApplicationJsonLd() {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     name: siteConfig.name,
+    url: siteConfig.url,
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     description: siteConfig.description,

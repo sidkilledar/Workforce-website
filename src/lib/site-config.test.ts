@@ -6,18 +6,22 @@ import {
   footerContent,
   integrationCopy,
   siteConfig,
-  frictionWorkflows,
   footerNav,
 } from "./site-config";
 import { strawIndustries } from "./straw-content";
-import { coverageScenario, workflowSteps } from "./operations-scenario";
 
 describe("redesign content integrity", () => {
-  it("contains no named customers", () => {
-    const source = JSON.stringify([siteConfig, footerContent, strawIndustries]);
-    for (const name of ["Oli" + "ve & Vine", "Myla" + "pore", "UC Da" + "vis"]) {
+  it("names customers only in the evidence records, with no invented results", () => {
+    const names = strawIndustries.map((i) => i.proof?.customer);
+    expect(names).toEqual(["Mylapore", "Olive & Vine", "UC Davis Rec Sports"]);
+    // Site-wide config and footer carry no customer names.
+    const source = JSON.stringify([siteConfig, footerContent]);
+    for (const name of ["Olive & Vine", "Mylapore", "Rec Sports"]) {
       expect(source).not.toContain(name);
     }
+    // Mylapore is listed as a customer only: no metric attached.
+    const mylapore = strawIndustries.find((i) => i.slug === "restaurants")!.proof!;
+    expect(`${mylapore.headline} ${mylapore.description}`).not.toMatch(/\d/);
   });
   it("describes integrations without limiting them to POS or HR", () => {
     expect(integrationCopy).toBe(
@@ -26,52 +30,38 @@ describe("redesign content integrity", () => {
   });
   it("keeps catering messaging behind approval", () => {
     const catering = strawIndustries.find((i) => i.slug === "catering")!;
-    const change = catering.workflows.find((w) => w.title === "Headcount changes")!;
+    const change = catering.workflows.find((w) => w.title === "Plan changes")!;
     expect(change.description).toContain("for approval, then messages");
   });
   it("brands the public site as Straw", () => {
     expect(siteConfig.name).toBe("Straw");
     expect(siteConfig.description).not.toContain("WorkforceOS");
   });
-  it("uses broad frontline positioning in metadata", () => {
-    expect(siteConfig.description).toContain("frontline businesses");
-    expect(siteConfig.description).not.toContain("for restaurants");
+  it("positions Straw as an assistant manager for the whole operation", () => {
+    expect(siteConfig.tagline).toContain("AI assistant manager");
+    expect(siteConfig.description).toContain("staffing, communication, inventory, forecasting");
+  });
+  it("uses the production site URL and Gmail contact", () => {
+    expect(siteConfig.url).toBe("https://strawapp.vercel.app");
+    expect(siteConfig.email).toBe("strawapp.ai@gmail.com");
+    expect(JSON.stringify(siteConfig)).not.toContain("workforceos.com");
   });
   it("keeps navigation and footer destinations consistent", () => {
     expect(navAnchors).toEqual([
-      { label: "Product", href: "#product" },
       { label: "Industries", href: "#industries" },
-      { label: "How it works", href: "#how-it-works" },
+      { label: "Product", href: "#product" },
+      { label: "Getting started", href: "#getting-started" },
     ]);
     expect(ctaNav).toEqual({
-      label: "Book a personalized demo",
+      label: "Request a demo",
       href: "/demo",
     });
     expect(secondaryCtaNav).toEqual({
-      label: "Explore Straw",
+      label: "See how Straw works",
       href: "/#product",
     });
     expect(footerNav[0].links.map((link) => link.href)).toEqual(
       navAnchors.map((link) => `/${link.href}`),
     );
-  });
-  it("keeps acceptance separate from assignment and approval", () => {
-    expect(workflowSteps[3].state).toContain("awaiting approval");
-    expect(workflowSteps[5].state).toContain("Assigned");
-    expect(coverageScenario.request).toContain(
-      "review before you are assigned",
-    );
-  });
-  it("lets requesters describe all operating areas", () => {
-    const values = frictionWorkflows.map((item) => item.value);
-    for (const value of [
-      "scheduling",
-      "communication",
-      "forecasting",
-      "inventory",
-      "tasks",
-    ]) {
-      expect(values).toContain(value);
-    }
   });
 });
